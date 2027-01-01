@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -21,11 +23,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 @Composable
 fun StocksTab(
@@ -123,22 +129,12 @@ private fun CategoriesListScreen(
                         .clickable { onSelectCategory(cat) }
                 ) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(IntrinsicSize.Min),
+                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Book binding spine strip
-                        Box(
-                            modifier = Modifier
-                                .width(10.dp)
-                                .fillMaxHeight()
-                                .background(RegisterTheme.DeepBlue)
-                        )
+                        Box(modifier = Modifier.width(10.dp).fillMaxHeight().background(RegisterTheme.DeepBlue))
                         Row(
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(horizontal = 14.dp, vertical = 14.dp),
+                            modifier = Modifier.weight(1f).padding(horizontal = 14.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
@@ -149,11 +145,7 @@ private fun CategoriesListScreen(
                             IconButton(onClick = { categoryToDelete = cat }) {
                                 Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFF8CA5B8))
                             }
-                            Icon(
-                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = "Open",
-                                tint = RegisterTheme.DeepBlue
-                            )
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Open", tint = RegisterTheme.DeepBlue)
                         }
                     }
                 }
@@ -182,9 +174,7 @@ private fun CategoriesListScreen(
                     }
                 }) { Text("Add") }
             },
-            dismissButton = {
-                TextButton(onClick = { showAddDialog = false }) { Text("Cancel") }
-            }
+            dismissButton = { TextButton(onClick = { showAddDialog = false }) { Text("Cancel") } }
         )
     }
 
@@ -202,9 +192,7 @@ private fun CategoriesListScreen(
                     }
                 ) { Text("Delete") }
             },
-            dismissButton = {
-                TextButton(onClick = { categoryToDelete = null }) { Text("Cancel") }
-            }
+            dismissButton = { TextButton(onClick = { categoryToDelete = null }) { Text("Cancel") } }
         )
     }
 }
@@ -260,9 +248,7 @@ private fun ProductsListScreen(
                 focusedBorderColor = RegisterTheme.OceanBlue,
                 unfocusedBorderColor = RegisterTheme.GridLine
             ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
         )
 
         if (filtered.isEmpty()) {
@@ -282,35 +268,18 @@ private fun ProductsListScreen(
                         color = RegisterTheme.PaperWhite,
                         border = BorderStroke(1.dp, RegisterTheme.GridLine),
                         shadowElevation = 1.dp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onSelectProduct(prod) }
+                        modifier = Modifier.fillMaxWidth().clickable { onSelectProduct(prod) }
                     ) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(IntrinsicSize.Min),
+                            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .width(7.dp)
-                                    .fillMaxHeight()
-                                    .background(RegisterTheme.OceanBlue)
-                            )
+                            Box(modifier = Modifier.width(7.dp).fillMaxHeight().background(RegisterTheme.OceanBlue))
                             Row(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                                modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    prod.name,
-                                    fontSize = 17.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = RegisterTheme.InkDark,
-                                    modifier = Modifier.weight(1f)
-                                )
+                                Text(prod.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = RegisterTheme.InkDark, modifier = Modifier.weight(1f))
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
                                     color = if (left > 0) Color(0xFFDCEBF6) else Color(0xFFFDECEA)
@@ -327,11 +296,7 @@ private fun ProductsListScreen(
                                 IconButton(onClick = { productToDelete = prod }, modifier = Modifier.size(32.dp)) {
                                     Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFF8CA5B8), modifier = Modifier.size(18.dp))
                                 }
-                                Icon(
-                                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                    contentDescription = "Open",
-                                    tint = RegisterTheme.DeepBlue
-                                )
+                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Open", tint = RegisterTheme.DeepBlue)
                             }
                         }
                     }
@@ -361,9 +326,7 @@ private fun ProductsListScreen(
                     }
                 }) { Text("Add") }
             },
-            dismissButton = {
-                TextButton(onClick = { showAddDialog = false }) { Text("Cancel") }
-            }
+            dismissButton = { TextButton(onClick = { showAddDialog = false }) { Text("Cancel") } }
         )
     }
 
@@ -381,9 +344,7 @@ private fun ProductsListScreen(
                     }
                 ) { Text("Delete") }
             },
-            dismissButton = {
-                TextButton(onClick = { productToDelete = null }) { Text("Cancel") }
-            }
+            dismissButton = { TextButton(onClick = { productToDelete = null }) { Text("Cancel") } }
         )
     }
 }
@@ -397,165 +358,170 @@ private fun ProductStockRegisterScreen(
 ) {
     val totalPages = ((product.rows.size - 1).coerceAtLeast(0) / ROWS_PER_PAGE) + 1
     var currentPage by remember(product.id) { mutableIntStateOf(totalPages - 1) }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(totalPages) {
         if (currentPage >= totalPages) currentPage = (totalPages - 1).coerceAtLeast(0)
     }
-
-    var editingRow by remember { mutableStateOf<StockRow?>(null) }
-    var showNextRowDialog by remember { mutableStateOf(false) }
 
     val startIdx = currentPage * ROWS_PER_PAGE
     val pageRows = product.rows.drop(startIdx).take(ROWS_PER_PAGE)
     val isPageFull = pageRows.size >= ROWS_PER_PAGE
     val isLastPage = currentPage == totalPages - 1
 
+    val addNextRow: () -> Unit = {
+        val lastRow = product.rows.lastOrNull()
+        val carryStock = lastRow?.left ?: 0
+        val todayKey = todayDateKey()
+        val dateLabelToUse = if (lastRow != null && lastRow.dateKey == todayKey) lastRow.dateLabel else todayShortDate()
+        val newRow = StockRow(
+            dateKey = todayKey,
+            dateLabel = dateLabelToUse,
+            timeLabel = nowTimeLabel(),
+            stock = carryStock,
+            added = 0,
+            sold = 0
+        )
+        val updatedRows = product.rows + newRow
+        onUpdateProduct(product.copy(rows = updatedRows))
+        val newTotalPages = ((updatedRows.size - 1) / ROWS_PER_PAGE) + 1
+        currentPage = newTotalPages - 1
+        scope.launch {
+            val idxOnPage = (updatedRows.size - 1) % ROWS_PER_PAGE
+            listState.animateScrollToItem(idxOnPage)
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize().background(RegisterTheme.SkyTint)) {
         RegisterTopBar(
             title = product.name,
-            subtitle = "$categoryName • Page ${currentPage + 1} of $totalPages • Left: ${product.latestLeft}",
+            subtitle = "$categoryName • Page ${currentPage + 1}/$totalPages • Left: ${product.latestLeft}",
             onBack = onBack,
             trailing = {
                 if (totalPages > 1) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(
-                            onClick = { if (currentPage > 0) currentPage-- },
-                            enabled = currentPage > 0
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                                contentDescription = "Previous Page",
-                                tint = Color.White
-                            )
+                        IconButton(onClick = { if (currentPage > 0) currentPage-- }, enabled = currentPage > 0) {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Prev", tint = Color.White)
                         }
                         Text("${currentPage + 1}/$totalPages", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                        IconButton(
-                            onClick = { if (currentPage < totalPages - 1) currentPage++ },
-                            enabled = currentPage < totalPages - 1
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = "Next Page",
-                                tint = Color.White
-                            )
+                        IconButton(onClick = { if (currentPage < totalPages - 1) currentPage++ }, enabled = currentPage < totalPages - 1) {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next", tint = Color.White)
                         }
                     }
                 }
             }
         )
 
-        // Book Page Container with Spine + Full Grid Table
+        // Excel-Style Full Grid Register Page
         Surface(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 10.dp),
+            modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp),
             shape = RoundedCornerShape(8.dp),
             color = RegisterTheme.PaperWhite,
             border = BorderStroke(1.5.dp, RegisterTheme.DeepBlue),
             shadowElevation = 4.dp
         ) {
             Row(modifier = Modifier.fillMaxSize()) {
-                // Physical Book Binding Spine Edge
-                Box(
-                    modifier = Modifier
-                        .width(6.dp)
-                        .fillMaxHeight()
-                        .background(RegisterTheme.DeepBlue)
-                )
+                Box(modifier = Modifier.width(6.dp).fillMaxHeight().background(RegisterTheme.DeepBlue))
 
                 Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    // Register Grid Header (Full Vertical + Horizontal Borders)
+                    // Header
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(IntrinsicSize.Min)
-                            .background(RegisterTheme.OceanBlue),
+                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(RegisterTheme.OceanBlue),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        HeaderCell("#", Modifier.width(30.dp))
-                        VerticalRule(Color(0xFFE99696), 1.5.dp) // Classic red margin line
-                        HeaderCell("Date / Time", Modifier.weight(1.35f), TextAlign.Start)
+                        HeaderCell("#", Modifier.width(26.dp))
+                        VerticalRule(Color(0xFFE99696), 1.5.dp)
+                        HeaderCell("Date/Time", Modifier.weight(1.25f), TextAlign.Start)
                         VerticalRule(Color(0xFF6BA0C4))
-                        HeaderCell("Stock", Modifier.weight(0.8f))
+                        HeaderCell("Stock", Modifier.weight(0.85f))
                         VerticalRule(Color(0xFF6BA0C4))
-                        HeaderCell("Added", Modifier.weight(0.8f))
+                        HeaderCell("Added", Modifier.weight(0.85f))
                         VerticalRule(Color(0xFF6BA0C4))
-                        HeaderCell("Sold", Modifier.weight(0.8f))
+                        HeaderCell("Sold", Modifier.weight(0.85f))
                         VerticalRule(Color(0xFF6BA0C4))
                         HeaderCell("Left", Modifier.weight(0.85f))
                     }
                     HorizontalDivider(color = RegisterTheme.DeepBlue, thickness = 1.5.dp)
 
-                    // Register Grid Rows
+                    // Editable Excel Rows
                     LazyColumn(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .background(RegisterTheme.PaperWhite)
+                        state = listState,
+                        modifier = Modifier.weight(1f).fillMaxWidth().background(RegisterTheme.PaperWhite)
                     ) {
                         if (pageRows.isEmpty()) {
                             item {
                                 Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 48.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text("Tap Next below to start line 1.", color = RegisterTheme.InkMuted)
+                                    Text("Tap + Next Row to start typing directly.", color = RegisterTheme.InkMuted)
                                 }
                             }
                         } else {
                             itemsIndexed(pageRows, key = { _, r -> r.id }) { index, row ->
                                 val lineNumber = index + 1
                                 val rowBg = if (index % 2 == 0) RegisterTheme.PaperWhite else RegisterTheme.RowAlt
+                                val updateRow: (StockRow) -> Unit = { edited ->
+                                    onUpdateProduct(
+                                        product.copy(rows = product.rows.map { if (it.id == row.id) edited else it })
+                                    )
+                                }
                                 Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(IntrinsicSize.Min)
-                                        .background(rowBg)
-                                        .clickable { editingRow = row },
+                                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(rowBg),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
-                                        "$lineNumber",
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = RegisterTheme.InkMuted,
-                                        textAlign = TextAlign.Center,
+                                    Box(
                                         modifier = Modifier
-                                            .width(30.dp)
-                                            .padding(vertical = 10.dp)
-                                    )
-                                    VerticalRule(RegisterTheme.MarginLine, 1.5.dp) // Red book margin line
-                                    Column(
-                                        modifier = Modifier
-                                            .weight(1.35f)
-                                            .padding(horizontal = 6.dp, vertical = 6.dp)
+                                            .width(26.dp)
+                                            .fillMaxHeight()
+                                            .clickable {
+                                                // Tap line number to delete row if needed
+                                                onUpdateProduct(product.copy(rows = product.rows.filterNot { it.id == row.id }))
+                                            },
+                                        contentAlignment = Alignment.Center
                                     ) {
-                                        Text(row.dateLabel, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RegisterTheme.InkDark)
-                                        Text(row.timeLabel, fontSize = 10.sp, color = RegisterTheme.InkMuted)
+                                        Text("$lineNumber", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RegisterTheme.InkMuted)
+                                    }
+                                    VerticalRule(RegisterTheme.MarginLine, 1.5.dp)
+                                    Column(
+                                        modifier = Modifier.weight(1.25f).padding(horizontal = 5.dp, vertical = 6.dp)
+                                    ) {
+                                        Text(row.dateLabel, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = RegisterTheme.InkDark)
+                                        Text(row.timeLabel, fontSize = 9.sp, color = RegisterTheme.InkMuted)
                                     }
                                     VerticalRule(RegisterTheme.GridLine)
-                                    DataCell("${row.stock}", Modifier.weight(0.8f), RegisterTheme.InkDark)
-                                    VerticalRule(RegisterTheme.GridLine)
-                                    DataCell(
-                                        if (row.added > 0) "+${row.added}" else "0",
-                                        Modifier.weight(0.8f),
-                                        if (row.added > 0) RegisterTheme.PaidGreen else Color(0xFF8CA5B8)
+                                    ExcelNumberCell(
+                                        value = row.stock,
+                                        textColor = RegisterTheme.InkDark,
+                                        allowEmptyAsZero = true,
+                                        modifier = Modifier.weight(0.85f),
+                                        onChange = { updateRow(row.copy(stock = it)) }
                                     )
                                     VerticalRule(RegisterTheme.GridLine)
-                                    DataCell(
-                                        if (row.sold > 0) "-${row.sold}" else "0",
-                                        Modifier.weight(0.8f),
-                                        if (row.sold > 0) RegisterTheme.DueRed else Color(0xFF8CA5B8)
+                                    ExcelNumberCell(
+                                        value = row.added,
+                                        textColor = RegisterTheme.PaidGreen,
+                                        allowEmptyAsZero = true,
+                                        modifier = Modifier.weight(0.85f),
+                                        onChange = { updateRow(row.copy(added = it)) }
                                     )
                                     VerticalRule(RegisterTheme.GridLine)
-                                    DataCell(
+                                    ExcelNumberCell(
+                                        value = row.sold,
+                                        textColor = RegisterTheme.DueRed,
+                                        allowEmptyAsZero = true,
+                                        modifier = Modifier.weight(0.85f),
+                                        onChange = { updateRow(row.copy(sold = it)) }
+                                    )
+                                    VerticalRule(RegisterTheme.GridLine)
+                                    Text(
                                         "${row.left}",
-                                        Modifier.weight(0.85f),
-                                        RegisterTheme.OceanBlue,
-                                        bold = true
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = RegisterTheme.OceanBlue,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.weight(0.85f).padding(vertical = 10.dp)
                                     )
                                 }
                                 HorizontalDivider(color = RegisterTheme.GridLine, thickness = 1.dp)
@@ -566,55 +532,33 @@ private fun ProductStockRegisterScreen(
             }
         }
 
-        // Bottom Action Bar
-        Surface(
-            color = RegisterTheme.SkyTint,
-            shadowElevation = 2.dp,
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        // Bottom Bar: Instant Next Row or Big Bold Enter Arrow for Next Page
+        Surface(color = RegisterTheme.SkyTint, shadowElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
             Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                 if (isPageFull && isLastPage) {
                     Button(
-                        onClick = {
-                            currentPage = totalPages
-                            showNextRowDialog = true
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(58.dp),
+                        onClick = addNextRow,
+                        modifier = Modifier.fillMaxWidth().height(56.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = RegisterTheme.OceanBlue)
                     ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.KeyboardReturn,
-                            contentDescription = "Next Page",
-                            modifier = Modifier.size(30.dp)
-                        )
+                        Icon(Icons.AutoMirrored.Filled.KeyboardReturn, contentDescription = "Next Page", modifier = Modifier.size(30.dp))
                         Spacer(Modifier.width(10.dp))
-                        Text(
-                            "NEXT PAGE  (Page ${totalPages + 1})",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.ExtraBold
-                        )
+                        Text("NEXT PAGE  (Page ${totalPages + 1})", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                     }
                 } else {
                     Button(
-                        onClick = {
-                            currentPage = totalPages - 1
-                            showNextRowDialog = true
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
+                        onClick = addNextRow,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = RegisterTheme.DeepBlue)
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(6.dp))
                         Text(
-                            if (product.rows.isEmpty()) "Start Line 1"
-                            else "Next  (Carry Left: ${product.latestLeft})",
-                            fontSize = 16.sp,
+                            if (product.rows.isEmpty()) "Add Line 1"
+                            else "Next Row  (Carry Left: ${product.latestLeft})",
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -622,168 +566,65 @@ private fun ProductStockRegisterScreen(
             }
         }
     }
+}
 
-    if (showNextRowDialog) {
-        val lastRow = product.rows.lastOrNull()
-        val carryStock = lastRow?.left ?: 0
-        val todayKey = todayDateKey()
-        val dateLabelToUse = if (lastRow != null && lastRow.dateKey == todayKey) lastRow.dateLabel else todayShortDate()
-        val timeLabelToUse = nowTimeLabel()
-
-        StockRowDialog(
-            title = if (product.rows.isEmpty()) "Line 1" else "Next Line ($dateLabelToUse, $timeLabelToUse)",
-            initialStock = carryStock,
-            initialAdded = 0,
-            initialSold = 0,
-            stockLockedHint = lastRow != null,
-            onDismiss = { showNextRowDialog = false },
-            onSave = { stock, added, sold ->
-                val newRow = StockRow(
-                    dateKey = todayKey,
-                    dateLabel = dateLabelToUse,
-                    timeLabel = timeLabelToUse,
-                    stock = stock,
-                    added = added,
-                    sold = sold
-                )
-                val updatedRows = product.rows + newRow
-                onUpdateProduct(product.copy(rows = updatedRows))
-                val newTotalPages = ((updatedRows.size - 1) / ROWS_PER_PAGE) + 1
-                currentPage = newTotalPages - 1
-                showNextRowDialog = false
-            },
-            onDelete = null
-        )
+@Composable
+private fun ExcelNumberCell(
+    value: Int,
+    textColor: Color,
+    allowEmptyAsZero: Boolean,
+    modifier: Modifier,
+    onChange: (Int) -> Unit
+) {
+    var text by remember(value) {
+        mutableStateOf(if (value == 0 && allowEmptyAsZero) "" else value.toString())
     }
-
-    editingRow?.let { row ->
-        StockRowDialog(
-            title = "Edit Line (${row.dateLabel}, ${row.timeLabel})",
-            initialStock = row.stock,
-            initialAdded = row.added,
-            initialSold = row.sold,
-            stockLockedHint = false,
-            onDismiss = { editingRow = null },
-            onSave = { stock, added, sold ->
-                val updated = product.rows.map {
-                    if (it.id == row.id) it.copy(stock = stock, added = added, sold = sold) else it
-                }
-                onUpdateProduct(product.copy(rows = updated))
-                editingRow = null
+    Box(
+        modifier = modifier.fillMaxHeight().padding(horizontal = 2.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        BasicTextField(
+            value = text,
+            onValueChange = { raw ->
+                val cleaned = raw.filter { it.isDigit() }
+                text = cleaned
+                onChange(cleaned.toIntOrNull() ?: 0)
             },
-            onDelete = {
-                onUpdateProduct(product.copy(rows = product.rows.filterNot { it.id == row.id }))
-                editingRow = null
-            }
+            singleLine = true,
+            cursorBrush = SolidColor(RegisterTheme.OceanBlue),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            textStyle = TextStyle(
+                color = textColor,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center
+            ),
+            decorationBox = { inner ->
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    if (text.isEmpty()) {
+                        Text("0", fontSize = 13.sp, color = Color(0xFFB0C4D4))
+                    }
+                    inner()
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }
 
 @Composable
-private fun VerticalRule(color: Color, width: androidx.compose.ui.unit.Dp = 1.dp) {
-    Box(
-        modifier = Modifier
-            .width(width)
-            .fillMaxHeight()
-            .background(color)
-    )
+private fun VerticalRule(color: Color, width: Dp = 1.dp) {
+    Box(modifier = Modifier.width(width).fillMaxHeight().background(color))
 }
 
 @Composable
 private fun HeaderCell(text: String, modifier: Modifier, align: TextAlign = TextAlign.Center) {
     Text(
         text = text,
-        fontSize = 12.sp,
+        fontSize = 11.sp,
         fontWeight = FontWeight.Bold,
         color = Color.White,
         textAlign = align,
-        modifier = modifier.padding(horizontal = 4.dp, vertical = 10.dp)
-    )
-}
-
-@Composable
-private fun DataCell(text: String, modifier: Modifier, color: Color, bold: Boolean = false) {
-    Text(
-        text = text,
-        fontSize = 14.sp,
-        fontWeight = if (bold) FontWeight.ExtraBold else FontWeight.Medium,
-        color = color,
-        textAlign = TextAlign.Center,
-        modifier = modifier.padding(horizontal = 2.dp, vertical = 10.dp)
-    )
-}
-
-@Composable
-private fun StockRowDialog(
-    title: String,
-    initialStock: Int,
-    initialAdded: Int,
-    initialSold: Int,
-    stockLockedHint: Boolean,
-    onDismiss: () -> Unit,
-    onSave: (Int, Int, Int) -> Unit,
-    onDelete: (() -> Unit)?
-) {
-    var stockText by remember { mutableStateOf(if (initialStock == 0 && !stockLockedHint) "" else initialStock.toString()) }
-    var addedText by remember { mutableStateOf(if (initialAdded == 0) "" else initialAdded.toString()) }
-    var soldText by remember { mutableStateOf(if (initialSold == 0) "" else initialSold.toString()) }
-
-    val previewLeft = (stockText.toIntOrNull() ?: 0) + (addedText.toIntOrNull() ?: 0) - (soldText.toIntOrNull() ?: 0)
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title, fontSize = 17.sp) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = stockText,
-                    onValueChange = { stockText = it.filter { ch -> ch.isDigit() || ch == '-' } },
-                    label = { Text(if (stockLockedHint) "Stock (carried from Left)" else "Stock") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true
-                )
-                OutlinedTextField(
-                    value = addedText,
-                    onValueChange = { addedText = it.filter { ch -> ch.isDigit() } },
-                    label = { Text("Added (+)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true
-                )
-                OutlinedTextField(
-                    value = soldText,
-                    onValueChange = { soldText = it.filter { ch -> ch.isDigit() } },
-                    label = { Text("Sold (-)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true
-                )
-                Text(
-                    "Left Stock: $previewLeft",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = RegisterTheme.OceanBlue,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
-            }
-        },
-        confirmButton = {
-            Button(onClick = {
-                onSave(
-                    stockText.toIntOrNull() ?: 0,
-                    addedText.toIntOrNull() ?: 0,
-                    soldText.toIntOrNull() ?: 0
-                )
-            }) { Text("Save") }
-        },
-        dismissButton = {
-            Row {
-                if (onDelete != null) {
-                    TextButton(
-                        onClick = onDelete,
-                        colors = ButtonDefaults.textButtonColors(contentColor = RegisterTheme.DueRed)
-                    ) { Text("Delete") }
-                }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
-            }
-        }
+        modifier = modifier.padding(horizontal = 3.dp, vertical = 9.dp)
     )
 }
