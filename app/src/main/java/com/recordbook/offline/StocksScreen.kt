@@ -86,16 +86,23 @@ private fun CategoriesListScreen(
     var newCategoryName by remember { mutableStateOf("") }
     var categoryToDelete by remember { mutableStateOf<StockCategory?>(null) }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().background(RegisterTheme.SkyTint)) {
         RegisterTopBar(
             title = "Stock Book",
-            subtitle = "Categories",
+            subtitle = "Categories Register",
             onBack = null,
             trailing = {
-                FilledTonalButton(onClick = { newCategoryName = ""; showAddDialog = true }) {
+                Button(
+                    onClick = { newCategoryName = ""; showAddDialog = true },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFD4E6F2),
+                        contentColor = RegisterTheme.DeepBlue
+                    ),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Category")
+                    Text("Category", fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -108,29 +115,46 @@ private fun CategoriesListScreen(
             items(categories, key = { it.id }) { cat ->
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, Color(0xFFD5DCE4)),
+                    color = RegisterTheme.PaperWhite,
+                    border = BorderStroke(1.dp, RegisterTheme.GridLine),
+                    shadowElevation = 2.dp,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onSelectCategory(cat) }
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(cat.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1A2332))
-                            Spacer(Modifier.height(2.dp))
-                            Text("${cat.products.size} products", fontSize = 13.sp, color = Color(0xFF5D6B7A))
-                        }
-                        IconButton(onClick = { categoryToDelete = cat }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFF9AA5B1))
-                        }
-                        Icon(
-                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = "Open",
-                            tint = Color(0xFF1A2332)
+                        // Book binding spine strip
+                        Box(
+                            modifier = Modifier
+                                .width(10.dp)
+                                .fillMaxHeight()
+                                .background(RegisterTheme.DeepBlue)
                         )
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 14.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(cat.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = RegisterTheme.InkDark)
+                                Spacer(Modifier.height(2.dp))
+                                Text("${cat.products.size} products", fontSize = 13.sp, color = RegisterTheme.InkMuted)
+                            }
+                            IconButton(onClick = { categoryToDelete = cat }) {
+                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFF8CA5B8))
+                            }
+                            Icon(
+                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = "Open",
+                                tint = RegisterTheme.DeepBlue
+                            )
+                        }
                     }
                 }
             }
@@ -171,7 +195,7 @@ private fun CategoriesListScreen(
             text = { Text("This removes ${target.name} and all products inside it.") },
             confirmButton = {
                 Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)),
+                    colors = ButtonDefaults.buttonColors(containerColor = RegisterTheme.DueRed),
                     onClick = {
                         onUpdateCategories(categories.filterNot { it.id == target.id })
                         categoryToDelete = null
@@ -202,16 +226,23 @@ private fun ProductsListScreen(
         else category.products.filter { it.name.contains(search.trim(), ignoreCase = true) }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().background(RegisterTheme.SkyTint)) {
         RegisterTopBar(
             title = category.name,
             subtitle = "${category.products.size} products",
             onBack = onBack,
             trailing = {
-                FilledTonalButton(onClick = { newProductName = ""; showAddDialog = true }) {
+                Button(
+                    onClick = { newProductName = ""; showAddDialog = true },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFD4E6F2),
+                        contentColor = RegisterTheme.DeepBlue
+                    ),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Product")
+                    Text("Product", fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -220,9 +251,15 @@ private fun ProductsListScreen(
             value = search,
             onValueChange = { search = it },
             placeholder = { Text("Search product name...") },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = RegisterTheme.DeepBlue) },
             singleLine = true,
             shape = RoundedCornerShape(10.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = RegisterTheme.PaperWhite,
+                unfocusedContainerColor = RegisterTheme.PaperWhite,
+                focusedBorderColor = RegisterTheme.OceanBlue,
+                unfocusedBorderColor = RegisterTheme.GridLine
+            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 10.dp)
@@ -230,7 +267,7 @@ private fun ProductsListScreen(
 
         if (filtered.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No products yet. Tap + Product to add.", color = Color(0xFF6B7785))
+                Text("No products yet. Tap + Product to add.", color = RegisterTheme.InkMuted)
             }
         } else {
             LazyColumn(
@@ -242,38 +279,60 @@ private fun ProductsListScreen(
                     val left = prod.latestLeft
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, Color(0xFFD5DCE4)),
+                        color = RegisterTheme.PaperWhite,
+                        border = BorderStroke(1.dp, RegisterTheme.GridLine),
+                        shadowElevation = 1.dp,
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onSelectProduct(prod) }
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(IntrinsicSize.Min),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                prod.name,
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = Color(0xFF1A2332),
-                                modifier = Modifier.weight(1f)
+                            Box(
+                                modifier = Modifier
+                                    .width(7.dp)
+                                    .fillMaxHeight()
+                                    .background(RegisterTheme.OceanBlue)
                             )
-                            Text(
-                                "Left: $left",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (left > 0) Color(0xFF1565C0) else Color(0xFFC62828)
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            IconButton(onClick = { productToDelete = prod }, modifier = Modifier.size(32.dp)) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFF9AA5B1), modifier = Modifier.size(18.dp))
+                            Row(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    prod.name,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = RegisterTheme.InkDark,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = if (left > 0) Color(0xFFDCEBF6) else Color(0xFFFDECEA)
+                                ) {
+                                    Text(
+                                        "Left: $left",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (left > 0) RegisterTheme.DeepBlue else RegisterTheme.DueRed,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    )
+                                }
+                                Spacer(Modifier.width(4.dp))
+                                IconButton(onClick = { productToDelete = prod }, modifier = Modifier.size(32.dp)) {
+                                    Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFF8CA5B8), modifier = Modifier.size(18.dp))
+                                }
+                                Icon(
+                                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    contentDescription = "Open",
+                                    tint = RegisterTheme.DeepBlue
+                                )
                             }
-                            Icon(
-                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = "Open",
-                                tint = Color(0xFF1A2332)
-                            )
                         }
                     }
                 }
@@ -315,7 +374,7 @@ private fun ProductsListScreen(
             text = { Text("This deletes the product and all its stock pages.") },
             confirmButton = {
                 Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)),
+                    colors = ButtonDefaults.buttonColors(containerColor = RegisterTheme.DueRed),
                     onClick = {
                         onUpdateCategory(category.copy(products = category.products.filterNot { it.id == target.id }))
                         productToDelete = null
@@ -351,11 +410,7 @@ private fun ProductStockRegisterScreen(
     val isPageFull = pageRows.size >= ROWS_PER_PAGE
     val isLastPage = currentPage == totalPages - 1
 
-    val openNextEntry: () -> Unit = {
-        showNextRowDialog = true
-    }
-
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().background(RegisterTheme.SkyTint)) {
         RegisterTopBar(
             title = product.name,
             subtitle = "$categoryName • Page ${currentPage + 1} of $totalPages • Left: ${product.latestLeft}",
@@ -367,108 +422,157 @@ private fun ProductStockRegisterScreen(
                             onClick = { if (currentPage > 0) currentPage-- },
                             enabled = currentPage > 0
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous Page")
+                            Icon(
+                                Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                contentDescription = "Previous Page",
+                                tint = Color.White
+                            )
                         }
-                        Text("${currentPage + 1}/$totalPages", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text("${currentPage + 1}/$totalPages", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         IconButton(
                             onClick = { if (currentPage < totalPages - 1) currentPage++ },
                             enabled = currentPage < totalPages - 1
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next Page")
+                            Icon(
+                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = "Next Page",
+                                tint = Color.White
+                            )
                         }
                     }
                 }
             }
         )
 
-        // Register Table Header
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color(0xFF1A2332))
-                .padding(horizontal = 8.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            HeaderCell("#", Modifier.width(28.dp))
-            HeaderCell("Date/Time", Modifier.weight(1.4f), TextAlign.Start)
-            HeaderCell("Stock", Modifier.weight(0.8f))
-            HeaderCell("Added", Modifier.weight(0.8f))
-            HeaderCell("Sold", Modifier.weight(0.8f))
-            HeaderCell("Left", Modifier.weight(0.85f))
-        }
-
-        // Register Rows
-        LazyColumn(
+        // Book Page Container with Spine + Full Grid Table
+        Surface(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .background(Color.White)
+                .padding(horizontal = 8.dp, vertical = 10.dp),
+            shape = RoundedCornerShape(8.dp),
+            color = RegisterTheme.PaperWhite,
+            border = BorderStroke(1.5.dp, RegisterTheme.DeepBlue),
+            shadowElevation = 4.dp
         ) {
-            if (pageRows.isEmpty()) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 48.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("Tap Next below to start line 1.", color = Color(0xFF6B7785))
-                    }
-                }
-            } else {
-                itemsIndexed(pageRows, key = { _, r -> r.id }) { index, row ->
-                    val lineNumber = index + 1
-                    val rowBg = if (index % 2 == 0) Color.White else Color(0xFFF6F8FA)
+            Row(modifier = Modifier.fillMaxSize()) {
+                // Physical Book Binding Spine Edge
+                Box(
+                    modifier = Modifier
+                        .width(6.dp)
+                        .fillMaxHeight()
+                        .background(RegisterTheme.DeepBlue)
+                )
+
+                Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    // Register Grid Header (Full Vertical + Horizontal Borders)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(rowBg)
-                            .clickable { editingRow = row }
-                            .padding(horizontal = 8.dp, vertical = 10.dp),
+                            .height(IntrinsicSize.Min)
+                            .background(RegisterTheme.OceanBlue),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            "$lineNumber",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF627D98),
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.width(28.dp)
-                        )
-                        Column(modifier = Modifier.weight(1.4f)) {
-                            Text(row.dateLabel, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1A2332))
-                            Text(row.timeLabel, fontSize = 10.sp, color = Color(0xFF627D98))
-                        }
-                        DataCell("${row.stock}", Modifier.weight(0.8f), Color(0xFF334E68))
-                        DataCell(
-                            if (row.added > 0) "+${row.added}" else "0",
-                            Modifier.weight(0.8f),
-                            if (row.added > 0) Color(0xFF2E7D32) else Color(0xFF7B8794)
-                        )
-                        DataCell(
-                            if (row.sold > 0) "-${row.sold}" else "0",
-                            Modifier.weight(0.8f),
-                            if (row.sold > 0) Color(0xFFC62828) else Color(0xFF7B8794)
-                        )
-                        DataCell(
-                            "${row.left}",
-                            Modifier.weight(0.85f),
-                            Color(0xFF1565C0),
-                            bold = true
-                        )
+                        HeaderCell("#", Modifier.width(30.dp))
+                        VerticalRule(Color(0xFFE99696), 1.5.dp) // Classic red margin line
+                        HeaderCell("Date / Time", Modifier.weight(1.35f), TextAlign.Start)
+                        VerticalRule(Color(0xFF6BA0C4))
+                        HeaderCell("Stock", Modifier.weight(0.8f))
+                        VerticalRule(Color(0xFF6BA0C4))
+                        HeaderCell("Added", Modifier.weight(0.8f))
+                        VerticalRule(Color(0xFF6BA0C4))
+                        HeaderCell("Sold", Modifier.weight(0.8f))
+                        VerticalRule(Color(0xFF6BA0C4))
+                        HeaderCell("Left", Modifier.weight(0.85f))
                     }
-                    HorizontalDivider(color = Color(0xFFD9E2EC), thickness = 1.dp)
+                    HorizontalDivider(color = RegisterTheme.DeepBlue, thickness = 1.5.dp)
+
+                    // Register Grid Rows
+                    LazyColumn(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .background(RegisterTheme.PaperWhite)
+                    ) {
+                        if (pageRows.isEmpty()) {
+                            item {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 48.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("Tap Next below to start line 1.", color = RegisterTheme.InkMuted)
+                                }
+                            }
+                        } else {
+                            itemsIndexed(pageRows, key = { _, r -> r.id }) { index, row ->
+                                val lineNumber = index + 1
+                                val rowBg = if (index % 2 == 0) RegisterTheme.PaperWhite else RegisterTheme.RowAlt
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(IntrinsicSize.Min)
+                                        .background(rowBg)
+                                        .clickable { editingRow = row },
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        "$lineNumber",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = RegisterTheme.InkMuted,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier
+                                            .width(30.dp)
+                                            .padding(vertical = 10.dp)
+                                    )
+                                    VerticalRule(RegisterTheme.MarginLine, 1.5.dp) // Red book margin line
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1.35f)
+                                            .padding(horizontal = 6.dp, vertical = 6.dp)
+                                    ) {
+                                        Text(row.dateLabel, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RegisterTheme.InkDark)
+                                        Text(row.timeLabel, fontSize = 10.sp, color = RegisterTheme.InkMuted)
+                                    }
+                                    VerticalRule(RegisterTheme.GridLine)
+                                    DataCell("${row.stock}", Modifier.weight(0.8f), RegisterTheme.InkDark)
+                                    VerticalRule(RegisterTheme.GridLine)
+                                    DataCell(
+                                        if (row.added > 0) "+${row.added}" else "0",
+                                        Modifier.weight(0.8f),
+                                        if (row.added > 0) RegisterTheme.PaidGreen else Color(0xFF8CA5B8)
+                                    )
+                                    VerticalRule(RegisterTheme.GridLine)
+                                    DataCell(
+                                        if (row.sold > 0) "-${row.sold}" else "0",
+                                        Modifier.weight(0.8f),
+                                        if (row.sold > 0) RegisterTheme.DueRed else Color(0xFF8CA5B8)
+                                    )
+                                    VerticalRule(RegisterTheme.GridLine)
+                                    DataCell(
+                                        "${row.left}",
+                                        Modifier.weight(0.85f),
+                                        RegisterTheme.OceanBlue,
+                                        bold = true
+                                    )
+                                }
+                                HorizontalDivider(color = RegisterTheme.GridLine, thickness = 1.dp)
+                            }
+                        }
+                    }
                 }
             }
         }
 
-        // Bottom Action Bar: Next Row or Big Bold Enter Arrow for Next Page after 100 lines
+        // Bottom Action Bar
         Surface(
-            color = Color(0xFFF0F4F8),
-            shadowElevation = 4.dp,
+            color = RegisterTheme.SkyTint,
+            shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Box(modifier = Modifier.padding(12.dp)) {
+            Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                 if (isPageFull && isLastPage) {
                     Button(
                         onClick = {
@@ -479,7 +583,7 @@ private fun ProductStockRegisterScreen(
                             .fillMaxWidth()
                             .height(58.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1565C0))
+                        colors = ButtonDefaults.buttonColors(containerColor = RegisterTheme.OceanBlue)
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.KeyboardReturn,
@@ -497,12 +601,13 @@ private fun ProductStockRegisterScreen(
                     Button(
                         onClick = {
                             currentPage = totalPages - 1
-                            openNextEntry()
+                            showNextRowDialog = true
                         },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(10.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = RegisterTheme.DeepBlue)
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
@@ -575,6 +680,16 @@ private fun ProductStockRegisterScreen(
 }
 
 @Composable
+private fun VerticalRule(color: Color, width: androidx.compose.ui.unit.Dp = 1.dp) {
+    Box(
+        modifier = Modifier
+            .width(width)
+            .fillMaxHeight()
+            .background(color)
+    )
+}
+
+@Composable
 private fun HeaderCell(text: String, modifier: Modifier, align: TextAlign = TextAlign.Center) {
     Text(
         text = text,
@@ -582,7 +697,7 @@ private fun HeaderCell(text: String, modifier: Modifier, align: TextAlign = Text
         fontWeight = FontWeight.Bold,
         color = Color.White,
         textAlign = align,
-        modifier = modifier
+        modifier = modifier.padding(horizontal = 4.dp, vertical = 10.dp)
     )
 }
 
@@ -594,7 +709,7 @@ private fun DataCell(text: String, modifier: Modifier, color: Color, bold: Boole
         fontWeight = if (bold) FontWeight.ExtraBold else FontWeight.Medium,
         color = color,
         textAlign = TextAlign.Center,
-        modifier = modifier
+        modifier = modifier.padding(horizontal = 2.dp, vertical = 10.dp)
     )
 }
 
@@ -645,7 +760,7 @@ private fun StockRowDialog(
                     "Left Stock: $previewLeft",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1565C0),
+                    color = RegisterTheme.OceanBlue,
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
@@ -664,7 +779,7 @@ private fun StockRowDialog(
                 if (onDelete != null) {
                     TextButton(
                         onClick = onDelete,
-                        colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFC62828))
+                        colors = ButtonDefaults.textButtonColors(contentColor = RegisterTheme.DueRed)
                     ) { Text("Delete") }
                 }
                 TextButton(onClick = onDismiss) { Text("Cancel") }
