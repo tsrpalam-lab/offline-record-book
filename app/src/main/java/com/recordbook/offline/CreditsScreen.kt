@@ -7,22 +7,25 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -118,27 +121,15 @@ private fun PlacesListScreen(
                     color = RegisterTheme.PaperWhite,
                     border = BorderStroke(1.dp, RegisterTheme.GridLine),
                     shadowElevation = 2.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onSelectPlace(place) }
+                    modifier = Modifier.fillMaxWidth().clickable { onSelectPlace(place) }
                 ) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(IntrinsicSize.Min),
+                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Book binding spine strip
-                        Box(
-                            modifier = Modifier
-                                .width(10.dp)
-                                .fillMaxHeight()
-                                .background(RegisterTheme.DeepBlue)
-                        )
+                        Box(modifier = Modifier.width(10.dp).fillMaxHeight().background(RegisterTheme.DeepBlue))
                         Row(
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(horizontal = 14.dp, vertical = 14.dp),
+                            modifier = Modifier.weight(1f).padding(horizontal = 14.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
@@ -153,11 +144,7 @@ private fun PlacesListScreen(
                             IconButton(onClick = { placeToDelete = place }) {
                                 Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFF8CA5B8))
                             }
-                            Icon(
-                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = "Open",
-                                tint = RegisterTheme.DeepBlue
-                            )
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Open", tint = RegisterTheme.DeepBlue)
                         }
                     }
                 }
@@ -186,9 +173,7 @@ private fun PlacesListScreen(
                     }
                 }) { Text("Add") }
             },
-            dismissButton = {
-                TextButton(onClick = { showAddDialog = false }) { Text("Cancel") }
-            }
+            dismissButton = { TextButton(onClick = { showAddDialog = false }) { Text("Cancel") } }
         )
     }
 
@@ -206,9 +191,7 @@ private fun PlacesListScreen(
                     }
                 ) { Text("Delete") }
             },
-            dismissButton = {
-                TextButton(onClick = { placeToDelete = null }) { Text("Cancel") }
-            }
+            dismissButton = { TextButton(onClick = { placeToDelete = null }) { Text("Cancel") } }
         )
     }
 }
@@ -264,9 +247,7 @@ private fun CustomersListScreen(
                 focusedBorderColor = RegisterTheme.OceanBlue,
                 unfocusedBorderColor = RegisterTheme.GridLine
             ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
         )
 
         if (filtered.isEmpty()) {
@@ -286,14 +267,10 @@ private fun CustomersListScreen(
                         color = RegisterTheme.PaperWhite,
                         border = BorderStroke(1.dp, RegisterTheme.GridLine),
                         shadowElevation = 1.dp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onSelectCustomer(cust) }
+                        modifier = Modifier.fillMaxWidth().clickable { onSelectCustomer(cust) }
                     ) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(IntrinsicSize.Min),
+                            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
@@ -303,18 +280,10 @@ private fun CustomersListScreen(
                                     .background(if (unpaid > 0) RegisterTheme.DueRed else RegisterTheme.OceanBlue)
                             )
                             Row(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                                modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    cust.name,
-                                    fontSize = 17.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = RegisterTheme.InkDark,
-                                    modifier = Modifier.weight(1f)
-                                )
+                                Text(cust.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = RegisterTheme.InkDark, modifier = Modifier.weight(1f))
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
                                     color = if (unpaid > 0) Color(0xFFFDECEA) else Color(0xFFE8F5E9)
@@ -331,11 +300,7 @@ private fun CustomersListScreen(
                                 IconButton(onClick = { customerToDelete = cust }, modifier = Modifier.size(32.dp)) {
                                     Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFF8CA5B8), modifier = Modifier.size(18.dp))
                                 }
-                                Icon(
-                                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                    contentDescription = "Open",
-                                    tint = RegisterTheme.DeepBlue
-                                )
+                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Open", tint = RegisterTheme.DeepBlue)
                             }
                         }
                     }
@@ -365,9 +330,7 @@ private fun CustomersListScreen(
                     }
                 }) { Text("Add") }
             },
-            dismissButton = {
-                TextButton(onClick = { showAddDialog = false }) { Text("Cancel") }
-            }
+            dismissButton = { TextButton(onClick = { showAddDialog = false }) { Text("Cancel") } }
         )
     }
 
@@ -385,9 +348,7 @@ private fun CustomersListScreen(
                     }
                 ) { Text("Remove") }
             },
-            dismissButton = {
-                TextButton(onClick = { customerToDelete = null }) { Text("Cancel") }
-            }
+            dismissButton = { TextButton(onClick = { customerToDelete = null }) { Text("Cancel") } }
         )
     }
 }
@@ -400,9 +361,6 @@ private fun CustomerRegisterScreen(
     onUpdateCustomer: (Customer) -> Unit
 ) {
     var showDeleteAllDialog by remember { mutableStateOf(false) }
-    var activeBillIdForAdd by remember { mutableStateOf<String?>(null) }
-    var editingLine by remember { mutableStateOf<Pair<String, CreditLine>?>(null) }
-    var editingPaidBill by remember { mutableStateOf<CreditBill?>(null) }
 
     val createNewBill: () -> Unit = {
         val lastBalance = customer.bills.lastOrNull()?.balance ?: 0.0
@@ -418,10 +376,11 @@ private fun CustomerRegisterScreen(
         } else {
             emptyList()
         }
+        val starterRow = listOf(CreditLine(product = "", quantity = "", amount = 0.0))
         val newBill = CreditBill(
             dateKey = todayDateKey(),
             dateTimeLabel = nowDateTimeLabel(),
-            lines = carryLines,
+            lines = carryLines + starterRow,
             paid = 0.0
         )
         onUpdateCustomer(customer.copy(bills = customer.bills + newBill))
@@ -445,9 +404,7 @@ private fun CustomerRegisterScreen(
         )
 
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Button(
@@ -467,16 +424,21 @@ private fun CustomerRegisterScreen(
 
         if (customer.bills.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No bills yet. Tap New Bill to start.", color = RegisterTheme.InkMuted)
+                Text("No bills yet. Tap New Bill to start typing.", color = RegisterTheme.InkMuted)
             }
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 items(customer.bills.reversed(), key = { it.id }) { bill ->
-                    // Book Page Card with Spine + Full Grid Table
+                    val updateBill: (CreditBill) -> Unit = { updated ->
+                        onUpdateCustomer(
+                            customer.copy(bills = customer.bills.map { if (it.id == bill.id) updated else it })
+                        )
+                    }
+
                     Surface(
                         shape = RoundedCornerShape(8.dp),
                         color = RegisterTheme.PaperWhite,
@@ -485,16 +447,10 @@ private fun CustomerRegisterScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                            // Book spine
-                            Box(
-                                modifier = Modifier
-                                    .width(6.dp)
-                                    .fillMaxHeight()
-                                    .background(RegisterTheme.DeepBlue)
-                            )
+                            Box(modifier = Modifier.width(6.dp).fillMaxHeight().background(RegisterTheme.DeepBlue))
 
                             Column(modifier = Modifier.weight(1f)) {
-                                // Date/Time header bar
+                                // Date/Time Header Bar
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -510,127 +466,112 @@ private fun CustomerRegisterScreen(
                                         modifier = Modifier.weight(1f)
                                     )
                                     TextButton(
-                                        onClick = { activeBillIdForAdd = bill.id },
+                                        onClick = {
+                                            updateBill(bill.copy(lines = bill.lines + CreditLine(product = "", quantity = "", amount = 0.0)))
+                                        },
                                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                                     ) {
                                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp), tint = RegisterTheme.DeepBlue)
                                         Spacer(Modifier.width(2.dp))
-                                        Text("Item", fontWeight = FontWeight.Bold, color = RegisterTheme.DeepBlue)
+                                        Text("Row", fontWeight = FontWeight.Bold, color = RegisterTheme.DeepBlue)
                                     }
                                 }
 
-                                // Grid Table Header
+                                // Excel-Style Header Row
                                 Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(IntrinsicSize.Min)
-                                        .background(RegisterTheme.OceanBlue),
+                                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(RegisterTheme.OceanBlue),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    BillHeaderCell("#", Modifier.width(28.dp))
+                                    BillHeaderCell("#", Modifier.width(26.dp))
                                     BillVRule(Color(0xFFE99696), 1.5.dp)
-                                    BillHeaderCell("Product", Modifier.weight(1.8f), TextAlign.Start)
+                                    BillHeaderCell("Product", Modifier.weight(1.85f), TextAlign.Start)
                                     BillVRule(Color(0xFF6BA0C4))
-                                    BillHeaderCell("Qty", Modifier.weight(0.8f))
+                                    BillHeaderCell("Qty", Modifier.weight(0.75f))
                                     BillVRule(Color(0xFF6BA0C4))
                                     BillHeaderCell("Amount", Modifier.weight(1.0f), TextAlign.End)
                                 }
                                 HorizontalDivider(color = RegisterTheme.DeepBlue, thickness = 1.dp)
 
-                                // Grid Table Rows
-                                if (bill.lines.isEmpty()) {
-                                    Text(
-                                        "No items added yet. Tap + Item.",
-                                        fontSize = 13.sp,
-                                        color = RegisterTheme.InkMuted,
-                                        modifier = Modifier.padding(14.dp)
-                                    )
-                                    HorizontalDivider(color = RegisterTheme.GridLine, thickness = 1.dp)
-                                } else {
-                                    bill.lines.forEachIndexed { idx, line ->
-                                        val rowBg = if (idx % 2 == 0) RegisterTheme.PaperWhite else RegisterTheme.RowAlt
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(IntrinsicSize.Min)
-                                                .background(rowBg)
-                                                .clickable { editingLine = bill.id to line },
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                "${idx + 1}",
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = RegisterTheme.InkMuted,
-                                                textAlign = TextAlign.Center,
-                                                modifier = Modifier
-                                                    .width(28.dp)
-                                                    .padding(vertical = 8.dp)
-                                            )
-                                            BillVRule(RegisterTheme.MarginLine, 1.5.dp)
-                                            Row(
-                                                modifier = Modifier
-                                                    .weight(1.8f)
-                                                    .padding(horizontal = 6.dp, vertical = 8.dp),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Text(
-                                                    line.product,
-                                                    fontSize = 14.sp,
-                                                    fontWeight = if (line.isCarryForward) FontWeight.Bold else FontWeight.Medium,
-                                                    color = if (line.isCarryForward) RegisterTheme.DueRed else RegisterTheme.InkDark,
-                                                    modifier = Modifier.weight(1f)
-                                                )
-                                                Icon(
-                                                    Icons.Default.Edit,
-                                                    contentDescription = "Edit",
-                                                    tint = Color(0xFF9FB3C8),
-                                                    modifier = Modifier.size(13.dp)
-                                                )
-                                            }
-                                            BillVRule(RegisterTheme.GridLine)
-                                            Text(
-                                                if (line.quantity.isBlank()) "-" else line.quantity,
-                                                fontSize = 13.sp,
-                                                color = RegisterTheme.InkMuted,
-                                                textAlign = TextAlign.Center,
-                                                modifier = Modifier
-                                                    .weight(0.8f)
-                                                    .padding(horizontal = 2.dp, vertical = 8.dp)
-                                            )
-                                            BillVRule(RegisterTheme.GridLine)
-                                            Text(
-                                                formatMoney(line.amount),
-                                                fontSize = 14.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = if (line.isCarryForward) RegisterTheme.DueRed else RegisterTheme.InkDark,
-                                                textAlign = TextAlign.End,
-                                                modifier = Modifier
-                                                    .weight(1.0f)
-                                                    .padding(horizontal = 6.dp, vertical = 8.dp)
-                                            )
-                                        }
-                                        HorizontalDivider(color = RegisterTheme.GridLine, thickness = 1.dp)
+                                // Direct Inline Editable Rows
+                                bill.lines.forEachIndexed { idx, line ->
+                                    val rowBg = if (idx % 2 == 0) RegisterTheme.PaperWhite else RegisterTheme.RowAlt
+                                    val updateLine: (CreditLine) -> Unit = { edited ->
+                                        updateBill(bill.copy(lines = bill.lines.map { if (it.id == line.id) edited else it }))
                                     }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(rowBg),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .width(26.dp)
+                                                .fillMaxHeight()
+                                                .clickable {
+                                                    updateBill(bill.copy(lines = bill.lines.filterNot { it.id == line.id }))
+                                                },
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text("${idx + 1}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RegisterTheme.InkMuted)
+                                        }
+                                        BillVRule(RegisterTheme.MarginLine, 1.5.dp)
+                                        ExcelTextCell(
+                                            value = line.product,
+                                            placeholder = "Item name",
+                                            textColor = if (line.isCarryForward) RegisterTheme.DueRed else RegisterTheme.InkDark,
+                                            bold = line.isCarryForward,
+                                            align = TextAlign.Start,
+                                            modifier = Modifier.weight(1.85f),
+                                            onChange = { updateLine(line.copy(product = it)) }
+                                        )
+                                        BillVRule(RegisterTheme.GridLine)
+                                        ExcelTextCell(
+                                            value = line.quantity,
+                                            placeholder = "-",
+                                            textColor = RegisterTheme.InkMuted,
+                                            bold = false,
+                                            align = TextAlign.Center,
+                                            modifier = Modifier.weight(0.75f),
+                                            onChange = { updateLine(line.copy(quantity = it)) }
+                                        )
+                                        BillVRule(RegisterTheme.GridLine)
+                                        ExcelMoneyCell(
+                                            value = line.amount,
+                                            textColor = if (line.isCarryForward) RegisterTheme.DueRed else RegisterTheme.InkDark,
+                                            align = TextAlign.End,
+                                            modifier = Modifier.weight(1.0f),
+                                            onChange = { updateLine(line.copy(amount = it)) }
+                                        )
+                                    }
+                                    HorizontalDivider(color = RegisterTheme.GridLine, thickness = 1.dp)
                                 }
 
-                                // Summary Box at Bottom of Bill Page
+                                // Live Summary Box with Inline Paid Field
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .background(Color(0xFFF3F8FC))
-                                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                                        .padding(horizontal = 10.dp, vertical = 8.dp)
                                 ) {
                                     SummaryRow("Total", formatMoney(bill.total), RegisterTheme.InkDark)
                                     Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable { editingPaidBill = bill }
-                                            .padding(vertical = 3.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text("Paid (tap to edit)", fontSize = 14.sp, color = RegisterTheme.PaidGreen, modifier = Modifier.weight(1f))
-                                        Text(formatMoney(bill.paid), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = RegisterTheme.PaidGreen)
+                                        Text("Paid (₹)", fontSize = 14.sp, color = RegisterTheme.PaidGreen, modifier = Modifier.weight(1f))
+                                        Box(
+                                            modifier = Modifier
+                                                .width(110.dp)
+                                                .background(Color.White, RoundedCornerShape(6.dp))
+                                                .padding(horizontal = 6.dp, vertical = 4.dp)
+                                        ) {
+                                            ExcelMoneyCell(
+                                                value = bill.paid,
+                                                textColor = RegisterTheme.PaidGreen,
+                                                align = TextAlign.End,
+                                                modifier = Modifier.fillMaxWidth(),
+                                                onChange = { updateBill(bill.copy(paid = it)) }
+                                            )
+                                        }
                                     }
                                     HorizontalDivider(color = RegisterTheme.GridLine, modifier = Modifier.padding(vertical = 4.dp))
                                     SummaryRow(
@@ -662,92 +603,106 @@ private fun CustomerRegisterScreen(
                     }
                 ) { Text("Delete All") }
             },
-            dismissButton = {
-                TextButton(onClick = { showDeleteAllDialog = false }) { Text("Cancel") }
-            }
-        )
-    }
-
-    activeBillIdForAdd?.let { billId ->
-        LineEditorDialog(
-            title = "Add Item",
-            initial = null,
-            onDismiss = { activeBillIdForAdd = null },
-            onSave = { product, qty, amount ->
-                val newLine = CreditLine(product = product, quantity = qty, amount = amount)
-                val updatedBills = customer.bills.map { b ->
-                    if (b.id == billId) b.copy(lines = b.lines + newLine) else b
-                }
-                onUpdateCustomer(customer.copy(bills = updatedBills))
-                activeBillIdForAdd = null
-            },
-            onDelete = null
-        )
-    }
-
-    editingLine?.let { (billId, line) ->
-        LineEditorDialog(
-            title = "Edit Item",
-            initial = line,
-            onDismiss = { editingLine = null },
-            onSave = { product, qty, amount ->
-                val updatedBills = customer.bills.map { b ->
-                    if (b.id == billId) {
-                        b.copy(lines = b.lines.map { if (it.id == line.id) it.copy(product = product, quantity = qty, amount = amount) else it })
-                    } else b
-                }
-                onUpdateCustomer(customer.copy(bills = updatedBills))
-                editingLine = null
-            },
-            onDelete = {
-                val updatedBills = customer.bills.map { b ->
-                    if (b.id == billId) b.copy(lines = b.lines.filterNot { it.id == line.id }) else b
-                }
-                onUpdateCustomer(customer.copy(bills = updatedBills))
-                editingLine = null
-            }
-        )
-    }
-
-    editingPaidBill?.let { bill ->
-        var paidText by remember(bill.id) {
-            mutableStateOf(if (bill.paid == 0.0) "" else if (bill.paid % 1.0 == 0.0) bill.paid.toLong().toString() else bill.paid.toString())
-        }
-        AlertDialog(
-            onDismissRequest = { editingPaidBill = null },
-            title = { Text("Amount Paid") },
-            text = {
-                OutlinedTextField(
-                    value = paidText,
-                    onValueChange = { paidText = it },
-                    label = { Text("Paid (₹)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true
-                )
-            },
-            confirmButton = {
-                Button(onClick = {
-                    val value = paidText.toDoubleOrNull() ?: 0.0
-                    val updatedBills = customer.bills.map { if (it.id == bill.id) it.copy(paid = value) else it }
-                    onUpdateCustomer(customer.copy(bills = updatedBills))
-                    editingPaidBill = null
-                }) { Text("Save") }
-            },
-            dismissButton = {
-                TextButton(onClick = { editingPaidBill = null }) { Text("Cancel") }
-            }
+            dismissButton = { TextButton(onClick = { showDeleteAllDialog = false }) { Text("Cancel") } }
         )
     }
 }
 
 @Composable
-private fun BillVRule(color: Color, width: androidx.compose.ui.unit.Dp = 1.dp) {
+private fun ExcelTextCell(
+    value: String,
+    placeholder: String,
+    textColor: Color,
+    bold: Boolean,
+    align: TextAlign,
+    modifier: Modifier,
+    onChange: (String) -> Unit
+) {
     Box(
-        modifier = Modifier
-            .width(width)
-            .fillMaxHeight()
-            .background(color)
-    )
+        modifier = modifier.fillMaxHeight().padding(horizontal = 5.dp, vertical = 8.dp),
+        contentAlignment = if (align == TextAlign.Start) Alignment.CenterStart else Alignment.Center
+    ) {
+        BasicTextField(
+            value = value,
+            onValueChange = onChange,
+            singleLine = true,
+            cursorBrush = SolidColor(RegisterTheme.OceanBlue),
+            textStyle = TextStyle(
+                color = textColor,
+                fontSize = 13.sp,
+                fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium,
+                textAlign = align
+            ),
+            decorationBox = { inner ->
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = if (align == TextAlign.Start) Alignment.CenterStart else Alignment.Center
+                ) {
+                    if (value.isEmpty()) {
+                        Text(placeholder, fontSize = 12.sp, color = Color(0xFFAEC2D2), textAlign = align)
+                    }
+                    inner()
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+private fun ExcelMoneyCell(
+    value: Double,
+    textColor: Color,
+    align: TextAlign,
+    modifier: Modifier,
+    onChange: (Double) -> Unit
+) {
+    var text by remember(value) {
+        mutableStateOf(
+            if (value == 0.0) ""
+            else if (value % 1.0 == 0.0) value.toLong().toString()
+            else value.toString()
+        )
+    }
+    Box(
+        modifier = modifier.fillMaxHeight().padding(horizontal = 5.dp, vertical = 8.dp),
+        contentAlignment = if (align == TextAlign.End) Alignment.CenterEnd else Alignment.Center
+    ) {
+        BasicTextField(
+            value = text,
+            onValueChange = { raw ->
+                val cleaned = raw.filter { it.isDigit() || it == '.' }
+                text = cleaned
+                onChange(cleaned.toDoubleOrNull() ?: 0.0)
+            },
+            singleLine = true,
+            cursorBrush = SolidColor(RegisterTheme.OceanBlue),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            textStyle = TextStyle(
+                color = textColor,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = align
+            ),
+            decorationBox = { inner ->
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = if (align == TextAlign.End) Alignment.CenterEnd else Alignment.Center
+                ) {
+                    if (text.isEmpty()) {
+                        Text("0", fontSize = 12.sp, color = Color(0xFFAEC2D2), textAlign = align)
+                    }
+                    inner()
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+private fun BillVRule(color: Color, width: Dp = 1.dp) {
+    Box(modifier = Modifier.width(width).fillMaxHeight().background(color))
 }
 
 @Composable
@@ -763,77 +718,9 @@ private fun BillHeaderCell(text: String, modifier: Modifier, align: TextAlign = 
 }
 
 @Composable
-private fun LineEditorDialog(
-    title: String,
-    initial: CreditLine?,
-    onDismiss: () -> Unit,
-    onSave: (String, String, Double) -> Unit,
-    onDelete: (() -> Unit)?
-) {
-    var product by remember { mutableStateOf(initial?.product ?: "") }
-    var qty by remember { mutableStateOf(initial?.quantity ?: "") }
-    var amountText by remember {
-        mutableStateOf(
-            initial?.amount?.let {
-                if (it == 0.0) "" else if (it % 1.0 == 0.0) it.toLong().toString() else it.toString()
-            } ?: ""
-        )
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = product,
-                    onValueChange = { product = it },
-                    label = { Text("Product") },
-                    singleLine = true
-                )
-                OutlinedTextField(
-                    value = qty,
-                    onValueChange = { qty = it },
-                    label = { Text("Quantity (e.g. 2 box)") },
-                    singleLine = true
-                )
-                OutlinedTextField(
-                    value = amountText,
-                    onValueChange = { amountText = it },
-                    label = { Text("Amount (₹)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true
-                )
-            }
-        },
-        confirmButton = {
-            Button(onClick = {
-                val p = product.trim()
-                if (p.isNotEmpty()) {
-                    onSave(p, qty.trim(), amountText.toDoubleOrNull() ?: 0.0)
-                }
-            }) { Text("Save") }
-        },
-        dismissButton = {
-            Row {
-                if (onDelete != null) {
-                    TextButton(
-                        onClick = onDelete,
-                        colors = ButtonDefaults.textButtonColors(contentColor = RegisterTheme.DueRed)
-                    ) { Text("Delete") }
-                }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
-            }
-        }
-    )
-}
-
-@Composable
 fun SummaryRow(label: String, value: String, color: Color, bold: Boolean = false) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -865,9 +752,7 @@ fun RegisterTopBar(
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (onBack != null) {
