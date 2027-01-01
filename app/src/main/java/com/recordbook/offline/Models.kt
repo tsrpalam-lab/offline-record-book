@@ -22,7 +22,7 @@ data class CreditBill(
     val lines: List<CreditLine> = emptyList(),
     val paid: Double = 0.0
 ) {
-    val total: Double get() = lines.sumOf { it.amount }
+    val total: Double get() = lines.filterNot { it.isCarryForward }.sumOf { it.amount }
     val balance: Double get() = total - paid
 }
 
@@ -58,7 +58,7 @@ data class StockProduct(
     val name: String,
     val rows: List<StockRow> = emptyList()
 ) {
-    val latestLeft: Int get() = rows.lastOrNull()?.left ?: 0
+    val latestLeft: Int get() = rows.lastOrNull { it.dateKey != "__GAP__" }?.left ?: 0
 }
 
 data class StockCategory(
