@@ -1,11 +1,11 @@
 package com.recordbook.offline
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -84,16 +85,23 @@ private fun PlacesListScreen(
     var newPlaceName by remember { mutableStateOf("") }
     var placeToDelete by remember { mutableStateOf<Place?>(null) }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().background(RegisterTheme.SkyTint)) {
         RegisterTopBar(
             title = "Credit Book",
-            subtitle = "Places",
+            subtitle = "Places Register",
             onBack = null,
             trailing = {
-                FilledTonalButton(onClick = { newPlaceName = ""; showAddDialog = true }) {
+                Button(
+                    onClick = { newPlaceName = ""; showAddDialog = true },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFD4E6F2),
+                        contentColor = RegisterTheme.DeepBlue
+                    ),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Place")
+                    Text("Place", fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -107,33 +115,50 @@ private fun PlacesListScreen(
                 val placeUnpaid = place.customers.sumOf { it.currentUnpaid.coerceAtLeast(0.0) }
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, Color(0xFFD5DCE4)),
+                    color = RegisterTheme.PaperWhite,
+                    border = BorderStroke(1.dp, RegisterTheme.GridLine),
+                    shadowElevation = 2.dp,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onSelectPlace(place) }
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(place.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1A2332))
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                "${place.customers.size} people • Due ${formatMoney(placeUnpaid)}",
-                                fontSize = 13.sp,
-                                color = if (placeUnpaid > 0) Color(0xFFC62828) else Color(0xFF5D6B7A)
+                        // Book binding spine strip
+                        Box(
+                            modifier = Modifier
+                                .width(10.dp)
+                                .fillMaxHeight()
+                                .background(RegisterTheme.DeepBlue)
+                        )
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 14.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(place.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = RegisterTheme.InkDark)
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    "${place.customers.size} people • Due ${formatMoney(placeUnpaid)}",
+                                    fontSize = 13.sp,
+                                    color = if (placeUnpaid > 0) RegisterTheme.DueRed else RegisterTheme.InkMuted
+                                )
+                            }
+                            IconButton(onClick = { placeToDelete = place }) {
+                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFF8CA5B8))
+                            }
+                            Icon(
+                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = "Open",
+                                tint = RegisterTheme.DeepBlue
                             )
                         }
-                        IconButton(onClick = { placeToDelete = place }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFF9AA5B1))
-                        }
-                        Icon(
-                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = "Open",
-                            tint = Color(0xFF1A2332)
-                        )
                     }
                 }
             }
@@ -174,7 +199,7 @@ private fun PlacesListScreen(
             text = { Text("This removes ${target.name} and all its customers from the Credit Book.") },
             confirmButton = {
                 Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)),
+                    colors = ButtonDefaults.buttonColors(containerColor = RegisterTheme.DueRed),
                     onClick = {
                         onUpdatePlaces(places.filterNot { it.id == target.id })
                         placeToDelete = null
@@ -205,16 +230,23 @@ private fun CustomersListScreen(
         else place.customers.filter { it.name.contains(search.trim(), ignoreCase = true) }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().background(RegisterTheme.SkyTint)) {
         RegisterTopBar(
             title = place.name,
             subtitle = "${place.customers.size} customers",
             onBack = onBack,
             trailing = {
-                FilledTonalButton(onClick = { newCustomerName = ""; showAddDialog = true }) {
+                Button(
+                    onClick = { newCustomerName = ""; showAddDialog = true },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFD4E6F2),
+                        contentColor = RegisterTheme.DeepBlue
+                    ),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Name")
+                    Text("Name", fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -223,9 +255,15 @@ private fun CustomersListScreen(
             value = search,
             onValueChange = { search = it },
             placeholder = { Text("Search customer name...") },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = RegisterTheme.DeepBlue) },
             singleLine = true,
             shape = RoundedCornerShape(10.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = RegisterTheme.PaperWhite,
+                unfocusedContainerColor = RegisterTheme.PaperWhite,
+                focusedBorderColor = RegisterTheme.OceanBlue,
+                unfocusedBorderColor = RegisterTheme.GridLine
+            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 10.dp)
@@ -233,7 +271,7 @@ private fun CustomersListScreen(
 
         if (filtered.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No customers yet. Tap + Name to add.", color = Color(0xFF6B7785))
+                Text("No customers yet. Tap + Name to add.", color = RegisterTheme.InkMuted)
             }
         } else {
             LazyColumn(
@@ -245,38 +283,60 @@ private fun CustomersListScreen(
                     val unpaid = cust.currentUnpaid
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, Color(0xFFD5DCE4)),
+                        color = RegisterTheme.PaperWhite,
+                        border = BorderStroke(1.dp, RegisterTheme.GridLine),
+                        shadowElevation = 1.dp,
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onSelectCustomer(cust) }
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(IntrinsicSize.Min),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                cust.name,
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = Color(0xFF1A2332),
-                                modifier = Modifier.weight(1f)
+                            Box(
+                                modifier = Modifier
+                                    .width(7.dp)
+                                    .fillMaxHeight()
+                                    .background(if (unpaid > 0) RegisterTheme.DueRed else RegisterTheme.OceanBlue)
                             )
-                            Text(
-                                if (unpaid > 0) formatMoney(unpaid) else "₹0",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (unpaid > 0) Color(0xFFC62828) else Color(0xFF2E7D32)
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            IconButton(onClick = { customerToDelete = cust }, modifier = Modifier.size(32.dp)) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFF9AA5B1), modifier = Modifier.size(18.dp))
+                            Row(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    cust.name,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = RegisterTheme.InkDark,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = if (unpaid > 0) Color(0xFFFDECEA) else Color(0xFFE8F5E9)
+                                ) {
+                                    Text(
+                                        if (unpaid > 0) formatMoney(unpaid) else "₹0",
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (unpaid > 0) RegisterTheme.DueRed else RegisterTheme.PaidGreen,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    )
+                                }
+                                Spacer(Modifier.width(4.dp))
+                                IconButton(onClick = { customerToDelete = cust }, modifier = Modifier.size(32.dp)) {
+                                    Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFF8CA5B8), modifier = Modifier.size(18.dp))
+                                }
+                                Icon(
+                                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    contentDescription = "Open",
+                                    tint = RegisterTheme.DeepBlue
+                                )
                             }
-                            Icon(
-                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = "Open",
-                                tint = Color(0xFF1A2332)
-                            )
                         }
                     }
                 }
@@ -318,7 +378,7 @@ private fun CustomersListScreen(
             text = { Text("This deletes the customer name and all their bills.") },
             confirmButton = {
                 Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)),
+                    colors = ButtonDefaults.buttonColors(containerColor = RegisterTheme.DueRed),
                     onClick = {
                         onUpdatePlace(place.copy(customers = place.customers.filterNot { it.id == target.id }))
                         customerToDelete = null
@@ -367,7 +427,7 @@ private fun CustomerRegisterScreen(
         onUpdateCustomer(customer.copy(bills = customer.bills + newBill))
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().background(RegisterTheme.SkyTint)) {
         RegisterTopBar(
             title = customer.name,
             subtitle = "$placeName • Due ${formatMoney(customer.currentUnpaid)}",
@@ -376,7 +436,7 @@ private fun CustomerRegisterScreen(
                 if (customer.bills.isNotEmpty()) {
                     TextButton(
                         onClick = { showDeleteAllDialog = true },
-                        colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFC62828))
+                        colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFFB4AB))
                     ) {
                         Text("Delete All", fontWeight = FontWeight.Bold)
                     }
@@ -387,132 +447,200 @@ private fun CustomerRegisterScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Button(
                 onClick = createNewBill,
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(10.dp)
+                modifier = Modifier.weight(1f).height(46.dp),
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = RegisterTheme.DeepBlue)
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    if (customer.currentUnpaid > 0) "New Day (Carry Due)" else "New Bill"
+                    if (customer.currentUnpaid > 0) "New Day (Carry Due)" else "New Bill",
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
 
         if (customer.bills.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No bills yet. Tap New Bill to start.", color = Color(0xFF6B7785))
+                Text("No bills yet. Tap New Bill to start.", color = RegisterTheme.InkMuted)
             }
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 items(customer.bills.reversed(), key = { it.id }) { bill ->
+                    // Book Page Card with Spine + Full Grid Table
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, Color(0xFFC8D1DC)),
+                        shape = RoundedCornerShape(8.dp),
+                        color = RegisterTheme.PaperWhite,
+                        border = BorderStroke(1.5.dp, RegisterTheme.DeepBlue),
+                        shadowElevation = 3.dp,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    bill.dateTimeLabel,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF334E68),
-                                    modifier = Modifier.weight(1f)
-                                )
-                                TextButton(onClick = { activeBillIdForAdd = bill.id }) {
-                                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(2.dp))
-                                    Text("Item")
+                        Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                            // Book spine
+                            Box(
+                                modifier = Modifier
+                                    .width(6.dp)
+                                    .fillMaxHeight()
+                                    .background(RegisterTheme.DeepBlue)
+                            )
+
+                            Column(modifier = Modifier.weight(1f)) {
+                                // Date/Time header bar
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(Color(0xFFDCEBF6))
+                                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        bill.dateTimeLabel,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = RegisterTheme.DeepBlue,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    TextButton(
+                                        onClick = { activeBillIdForAdd = bill.id },
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                                    ) {
+                                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp), tint = RegisterTheme.DeepBlue)
+                                        Spacer(Modifier.width(2.dp))
+                                        Text("Item", fontWeight = FontWeight.Bold, color = RegisterTheme.DeepBlue)
+                                    }
                                 }
-                            }
 
-                            HorizontalDivider(color = Color(0xFFE2E8F0))
+                                // Grid Table Header
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(IntrinsicSize.Min)
+                                        .background(RegisterTheme.OceanBlue),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    BillHeaderCell("#", Modifier.width(28.dp))
+                                    BillVRule(Color(0xFFE99696), 1.5.dp)
+                                    BillHeaderCell("Product", Modifier.weight(1.8f), TextAlign.Start)
+                                    BillVRule(Color(0xFF6BA0C4))
+                                    BillHeaderCell("Qty", Modifier.weight(0.8f))
+                                    BillVRule(Color(0xFF6BA0C4))
+                                    BillHeaderCell("Amount", Modifier.weight(1.0f), TextAlign.End)
+                                }
+                                HorizontalDivider(color = RegisterTheme.DeepBlue, thickness = 1.dp)
 
-                            if (bill.lines.isEmpty()) {
-                                Text(
-                                    "No items added yet.",
-                                    fontSize = 13.sp,
-                                    color = Color(0xFF7B8794),
-                                    modifier = Modifier.padding(vertical = 10.dp)
-                                )
-                            } else {
-                                bill.lines.forEachIndexed { idx, line ->
+                                // Grid Table Rows
+                                if (bill.lines.isEmpty()) {
+                                    Text(
+                                        "No items added yet. Tap + Item.",
+                                        fontSize = 13.sp,
+                                        color = RegisterTheme.InkMuted,
+                                        modifier = Modifier.padding(14.dp)
+                                    )
+                                    HorizontalDivider(color = RegisterTheme.GridLine, thickness = 1.dp)
+                                } else {
+                                    bill.lines.forEachIndexed { idx, line ->
+                                        val rowBg = if (idx % 2 == 0) RegisterTheme.PaperWhite else RegisterTheme.RowAlt
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(IntrinsicSize.Min)
+                                                .background(rowBg)
+                                                .clickable { editingLine = bill.id to line },
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                "${idx + 1}",
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = RegisterTheme.InkMuted,
+                                                textAlign = TextAlign.Center,
+                                                modifier = Modifier
+                                                    .width(28.dp)
+                                                    .padding(vertical = 8.dp)
+                                            )
+                                            BillVRule(RegisterTheme.MarginLine, 1.5.dp)
+                                            Row(
+                                                modifier = Modifier
+                                                    .weight(1.8f)
+                                                    .padding(horizontal = 6.dp, vertical = 8.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    line.product,
+                                                    fontSize = 14.sp,
+                                                    fontWeight = if (line.isCarryForward) FontWeight.Bold else FontWeight.Medium,
+                                                    color = if (line.isCarryForward) RegisterTheme.DueRed else RegisterTheme.InkDark,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                Icon(
+                                                    Icons.Default.Edit,
+                                                    contentDescription = "Edit",
+                                                    tint = Color(0xFF9FB3C8),
+                                                    modifier = Modifier.size(13.dp)
+                                                )
+                                            }
+                                            BillVRule(RegisterTheme.GridLine)
+                                            Text(
+                                                if (line.quantity.isBlank()) "-" else line.quantity,
+                                                fontSize = 13.sp,
+                                                color = RegisterTheme.InkMuted,
+                                                textAlign = TextAlign.Center,
+                                                modifier = Modifier
+                                                    .weight(0.8f)
+                                                    .padding(horizontal = 2.dp, vertical = 8.dp)
+                                            )
+                                            BillVRule(RegisterTheme.GridLine)
+                                            Text(
+                                                formatMoney(line.amount),
+                                                fontSize = 14.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = if (line.isCarryForward) RegisterTheme.DueRed else RegisterTheme.InkDark,
+                                                textAlign = TextAlign.End,
+                                                modifier = Modifier
+                                                    .weight(1.0f)
+                                                    .padding(horizontal = 6.dp, vertical = 8.dp)
+                                            )
+                                        }
+                                        HorizontalDivider(color = RegisterTheme.GridLine, thickness = 1.dp)
+                                    }
+                                }
+
+                                // Summary Box at Bottom of Bill Page
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(Color(0xFFF3F8FC))
+                                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                                ) {
+                                    SummaryRow("Total", formatMoney(bill.total), RegisterTheme.InkDark)
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .clickable { editingLine = bill.id to line }
-                                            .padding(vertical = 8.dp),
+                                            .clickable { editingPaidBill = bill }
+                                            .padding(vertical = 3.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text(
-                                            "${idx + 1}.",
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF486581),
-                                            modifier = Modifier.width(26.dp)
-                                        )
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                line.product,
-                                                fontSize = 15.sp,
-                                                fontWeight = if (line.isCarryForward) FontWeight.Bold else FontWeight.Normal,
-                                                color = if (line.isCarryForward) Color(0xFFC62828) else Color(0xFF1A2332)
-                                            )
-                                            if (line.quantity.isNotBlank() && line.quantity != "-") {
-                                                Text("Qty: ${line.quantity}", fontSize = 12.sp, color = Color(0xFF627D98))
-                                            }
-                                        }
-                                        Text(
-                                            formatMoney(line.amount),
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = Color(0xFF1A2332)
-                                        )
-                                        Spacer(Modifier.width(4.dp))
-                                        Icon(
-                                            Icons.Default.Edit,
-                                            contentDescription = "Edit",
-                                            tint = Color(0xFF9FB3C8),
-                                            modifier = Modifier.size(16.dp)
-                                        )
+                                        Text("Paid (tap to edit)", fontSize = 14.sp, color = RegisterTheme.PaidGreen, modifier = Modifier.weight(1f))
+                                        Text(formatMoney(bill.paid), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = RegisterTheme.PaidGreen)
                                     }
-                                    HorizontalDivider(color = Color(0xFFF0F4F8))
+                                    HorizontalDivider(color = RegisterTheme.GridLine, modifier = Modifier.padding(vertical = 4.dp))
+                                    SummaryRow(
+                                        "Balance (Total - Paid)",
+                                        formatMoney(bill.balance),
+                                        if (bill.balance > 0) RegisterTheme.DueRed else RegisterTheme.PaidGreen,
+                                        bold = true
+                                    )
                                 }
                             }
-
-                            Spacer(Modifier.height(8.dp))
-                            SummaryRow("Total", formatMoney(bill.total), Color(0xFF1A2332))
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { editingPaidBill = bill }
-                                    .padding(vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text("Paid (tap to edit)", fontSize = 14.sp, color = Color(0xFF2E7D32), modifier = Modifier.weight(1f))
-                                Text(formatMoney(bill.paid), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF2E7D32))
-                            }
-                            HorizontalDivider(color = Color(0xFFC8D1DC), modifier = Modifier.padding(vertical = 4.dp))
-                            SummaryRow(
-                                "Balance (Total - Paid)",
-                                formatMoney(bill.balance),
-                                if (bill.balance > 0) Color(0xFFC62828) else Color(0xFF2E7D32),
-                                bold = true
-                            )
                         }
                     }
                 }
@@ -527,7 +655,7 @@ private fun CustomerRegisterScreen(
             text = { Text("All old records for ${customer.name} will be wiped and they will start fresh at ₹0.") },
             confirmButton = {
                 Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)),
+                    colors = ButtonDefaults.buttonColors(containerColor = RegisterTheme.DueRed),
                     onClick = {
                         onUpdateCustomer(customer.copy(bills = emptyList()))
                         showDeleteAllDialog = false
@@ -613,6 +741,28 @@ private fun CustomerRegisterScreen(
 }
 
 @Composable
+private fun BillVRule(color: Color, width: androidx.compose.ui.unit.Dp = 1.dp) {
+    Box(
+        modifier = Modifier
+            .width(width)
+            .fillMaxHeight()
+            .background(color)
+    )
+}
+
+@Composable
+private fun BillHeaderCell(text: String, modifier: Modifier, align: TextAlign = TextAlign.Center) {
+    Text(
+        text = text,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        color = Color.White,
+        textAlign = align,
+        modifier = modifier.padding(horizontal = 4.dp, vertical = 7.dp)
+    )
+}
+
+@Composable
 private fun LineEditorDialog(
     title: String,
     initial: CreditLine?,
@@ -669,7 +819,7 @@ private fun LineEditorDialog(
                 if (onDelete != null) {
                     TextButton(
                         onClick = onDelete,
-                        colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFC62828))
+                        colors = ButtonDefaults.textButtonColors(contentColor = RegisterTheme.DueRed)
                     ) { Text("Delete") }
                 }
                 TextButton(onClick = onDismiss) { Text("Cancel") }
@@ -710,8 +860,8 @@ fun RegisterTopBar(
     trailing: @Composable () -> Unit = {}
 ) {
     Surface(
-        color = Color.White,
-        shadowElevation = 2.dp,
+        color = RegisterTheme.DeepBlue,
+        shadowElevation = 4.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -722,14 +872,14 @@ fun RegisterTopBar(
         ) {
             if (onBack != null) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF1A2332))
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
                 }
             } else {
                 Spacer(Modifier.width(6.dp))
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1A2332))
-                Text(subtitle, fontSize = 12.sp, color = Color(0xFF627D98))
+                Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(subtitle, fontSize = 12.sp, color = Color(0xFFB5CEE0))
             }
             trailing()
         }
