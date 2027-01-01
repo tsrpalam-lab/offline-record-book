@@ -19,6 +19,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
@@ -28,6 +29,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+private const val CREDIT_SHEET_LINES = 500
+private const val CREDIT_GAP_TAG = "__GAP__"
 
 @Composable
 fun CreditsTab(
@@ -42,7 +46,7 @@ fun CreditsTab(
 
     when {
         selectedPlace != null && selectedCustomer != null -> {
-            CustomerRegisterScreen(
+            CreditPaperSheetScreen(
                 placeName = selectedPlace.name,
                 customer = selectedCustomer,
                 onBack = { selectedCustomerId = null },
@@ -88,64 +92,55 @@ private fun PlacesListScreen(
     var newPlaceName by remember { mutableStateOf("") }
     var placeToDelete by remember { mutableStateOf<Place?>(null) }
 
-    Column(modifier = Modifier.fillMaxSize().background(RegisterTheme.SkyTint)) {
+    Column(modifier = Modifier.fillMaxSize().background(T3Theme.BgWhite)) {
         RegisterTopBar(
             title = "Credit Book",
-            subtitle = "Places Register",
+            subtitle = "Places",
             onBack = null,
             trailing = {
                 Button(
                     onClick = { newPlaceName = ""; showAddDialog = true },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFD4E6F2),
-                        contentColor = RegisterTheme.DeepBlue
-                    ),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(containerColor = T3Theme.BrandTeal, contentColor = Color.White),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Place", fontWeight = FontWeight.Bold)
+                    Text("Place", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         )
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(places, key = { it.id }) { place ->
                 val placeUnpaid = place.customers.sumOf { it.currentUnpaid.coerceAtLeast(0.0) }
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = RegisterTheme.PaperWhite,
-                    border = BorderStroke(1.dp, RegisterTheme.GridLine),
-                    shadowElevation = 2.dp,
+                    shape = RoundedCornerShape(14.dp),
+                    color = T3Theme.CardSoft,
+                    border = BorderStroke(1.dp, T3Theme.BorderSoft),
                     modifier = Modifier.fillMaxWidth().clickable { onSelectPlace(place) }
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(modifier = Modifier.width(10.dp).fillMaxHeight().background(RegisterTheme.DeepBlue))
-                        Row(
-                            modifier = Modifier.weight(1f).padding(horizontal = 14.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(place.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = RegisterTheme.InkDark)
-                                Spacer(Modifier.height(2.dp))
-                                Text(
-                                    "${place.customers.size} people • Due ${formatMoney(placeUnpaid)}",
-                                    fontSize = 13.sp,
-                                    color = if (placeUnpaid > 0) RegisterTheme.DueRed else RegisterTheme.InkMuted
-                                )
-                            }
-                            IconButton(onClick = { placeToDelete = place }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFF8CA5B8))
-                            }
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Open", tint = RegisterTheme.DeepBlue)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(place.name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = T3Theme.BrandDark)
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                "${place.customers.size} people • Due ${formatMoney(placeUnpaid)}",
+                                fontSize = 12.sp,
+                                color = if (placeUnpaid > 0) T3Theme.DueRed else T3Theme.InkMuted
+                            )
                         }
+                        IconButton(onClick = { placeToDelete = place }, modifier = Modifier.size(32.dp)) {
+                            Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFF9FB2C0), modifier = Modifier.size(18.dp))
+                        }
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Open", tint = T3Theme.BrandTeal)
                     }
                 }
             }
@@ -181,10 +176,10 @@ private fun PlacesListScreen(
         AlertDialog(
             onDismissRequest = { placeToDelete = null },
             title = { Text("Delete ${target.name}?") },
-            text = { Text("This removes ${target.name} and all its customers from the Credit Book.") },
+            text = { Text("This removes ${target.name} and all its customers.") },
             confirmButton = {
                 Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = RegisterTheme.DueRed),
+                    colors = ButtonDefaults.buttonColors(containerColor = T3Theme.DueRed),
                     onClick = {
                         onUpdatePlaces(places.filterNot { it.id == target.id })
                         placeToDelete = null
@@ -213,7 +208,7 @@ private fun CustomersListScreen(
         else place.customers.filter { it.name.contains(search.trim(), ignoreCase = true) }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(RegisterTheme.SkyTint)) {
+    Column(modifier = Modifier.fillMaxSize().background(T3Theme.BgWhite)) {
         RegisterTopBar(
             title = place.name,
             subtitle = "${place.customers.size} customers",
@@ -221,15 +216,13 @@ private fun CustomersListScreen(
             trailing = {
                 Button(
                     onClick = { newCustomerName = ""; showAddDialog = true },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFD4E6F2),
-                        contentColor = RegisterTheme.DeepBlue
-                    ),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(containerColor = T3Theme.BrandTeal, contentColor = Color.White),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Name", fontWeight = FontWeight.Bold)
+                    Text("Name", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         )
@@ -237,22 +230,22 @@ private fun CustomersListScreen(
         OutlinedTextField(
             value = search,
             onValueChange = { search = it },
-            placeholder = { Text("Search customer name...") },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = RegisterTheme.DeepBlue) },
+            placeholder = { Text("Search customer name...", color = T3Theme.InkMuted) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = T3Theme.BrandTeal) },
             singleLine = true,
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(50),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = RegisterTheme.PaperWhite,
-                unfocusedContainerColor = RegisterTheme.PaperWhite,
-                focusedBorderColor = RegisterTheme.OceanBlue,
-                unfocusedBorderColor = RegisterTheme.GridLine
+                focusedContainerColor = Color.White,
+                unfocusedContainerColor = T3Theme.CardSoft,
+                focusedBorderColor = T3Theme.BrandTeal,
+                unfocusedBorderColor = T3Theme.BorderSoft
             ),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
         )
 
         if (filtered.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No customers yet. Tap + Name to add.", color = RegisterTheme.InkMuted)
+                Text("No customers yet. Tap + Name to add.", color = T3Theme.InkMuted)
             }
         } else {
             LazyColumn(
@@ -263,45 +256,33 @@ private fun CustomersListScreen(
                 items(filtered, key = { it.id }) { cust ->
                     val unpaid = cust.currentUnpaid
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = RegisterTheme.PaperWhite,
-                        border = BorderStroke(1.dp, RegisterTheme.GridLine),
-                        shadowElevation = 1.dp,
+                        shape = RoundedCornerShape(14.dp),
+                        color = T3Theme.CardSoft,
+                        border = BorderStroke(1.dp, T3Theme.BorderSoft),
                         modifier = Modifier.fillMaxWidth().clickable { onSelectCustomer(cust) }
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 13.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .width(7.dp)
-                                    .fillMaxHeight()
-                                    .background(if (unpaid > 0) RegisterTheme.DueRed else RegisterTheme.OceanBlue)
-                            )
-                            Row(
-                                modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                            Text(cust.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = T3Theme.BrandDark, modifier = Modifier.weight(1f))
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = if (unpaid > 0) Color(0xFFFDECEA) else Color(0xFFE8F5E9)
                             ) {
-                                Text(cust.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = RegisterTheme.InkDark, modifier = Modifier.weight(1f))
-                                Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = if (unpaid > 0) Color(0xFFFDECEA) else Color(0xFFE8F5E9)
-                                ) {
-                                    Text(
-                                        if (unpaid > 0) formatMoney(unpaid) else "₹0",
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (unpaid > 0) RegisterTheme.DueRed else RegisterTheme.PaidGreen,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                    )
-                                }
-                                Spacer(Modifier.width(4.dp))
-                                IconButton(onClick = { customerToDelete = cust }, modifier = Modifier.size(32.dp)) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFF8CA5B8), modifier = Modifier.size(18.dp))
-                                }
-                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Open", tint = RegisterTheme.DeepBlue)
+                                Text(
+                                    if (unpaid > 0) formatMoney(unpaid) else "₹0",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (unpaid > 0) T3Theme.DueRed else T3Theme.PaidGreen,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
                             }
+                            Spacer(Modifier.width(4.dp))
+                            IconButton(onClick = { customerToDelete = cust }, modifier = Modifier.size(30.dp)) {
+                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFF9FB2C0), modifier = Modifier.size(18.dp))
+                            }
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Open", tint = T3Theme.BrandTeal)
                         }
                     }
                 }
@@ -338,10 +319,10 @@ private fun CustomersListScreen(
         AlertDialog(
             onDismissRequest = { customerToDelete = null },
             title = { Text("Remove ${target.name}?") },
-            text = { Text("This deletes the customer name and all their bills.") },
+            text = { Text("This deletes the customer name and all their records.") },
             confirmButton = {
                 Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = RegisterTheme.DueRed),
+                    colors = ButtonDefaults.buttonColors(containerColor = T3Theme.DueRed),
                     onClick = {
                         onUpdatePlace(place.copy(customers = place.customers.filterNot { it.id == target.id }))
                         customerToDelete = null
@@ -354,7 +335,7 @@ private fun CustomersListScreen(
 }
 
 @Composable
-private fun CustomerRegisterScreen(
+private fun CreditPaperSheetScreen(
     placeName: String,
     customer: Customer,
     onBack: () -> Unit,
@@ -362,229 +343,207 @@ private fun CustomerRegisterScreen(
 ) {
     var showDeleteAllDialog by remember { mutableStateOf(false) }
 
-    val createNewBill: () -> Unit = {
-        val lastBalance = customer.bills.lastOrNull()?.balance ?: 0.0
-        val carryLines = if (lastBalance > 0.0) {
-            listOf(
-                CreditLine(
-                    product = "Unpaid amount",
-                    quantity = "-",
-                    amount = lastBalance,
-                    isCarryForward = true
-                )
-            )
-        } else {
-            emptyList()
-        }
-        val starterRow = listOf(CreditLine(product = "", quantity = "", amount = 0.0))
-        val newBill = CreditBill(
-            dateKey = todayDateKey(),
-            dateTimeLabel = nowDateTimeLabel(),
-            lines = carryLines + starterRow,
-            paid = 0.0
-        )
-        onUpdateCustomer(customer.copy(bills = customer.bills + newBill))
+    // Single continuous credit sheet stored as bills[0]; automatically inserts 2-line gap on a new day
+    val activeBill = customer.bills.lastOrNull() ?: CreditBill(
+        dateKey = todayDateKey(),
+        dateTimeLabel = nowDateTimeLabel(),
+        lines = emptyList(),
+        paid = 0.0
+    )
+
+    val allLines = activeBill.lines
+    val totalLines = maxOf(CREDIT_SHEET_LINES, allLines.size + 50)
+
+    val saveBill: (CreditBill) -> Unit = { updated ->
+        val newBills = if (customer.bills.isEmpty()) listOf(updated)
+        else customer.bills.dropLast(1) + updated
+        onUpdateCustomer(customer.copy(bills = newBills))
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(RegisterTheme.SkyTint)) {
+    val updateLine: (Int, String?, String?, Double?) -> Unit = { idx, newProd, newQty, newAmt ->
+        val mutable = allLines.toMutableList()
+        if (idx < mutable.size && mutable[idx].quantity != CREDIT_GAP_TAG) {
+            val cur = mutable[idx]
+            mutable[idx] = cur.copy(
+                product = newProd ?: cur.product,
+                quantity = newQty ?: cur.quantity,
+                amount = newAmt ?: cur.amount
+            )
+            saveBill(activeBill.copy(lines = mutable))
+        } else {
+            val today = todayDateKey()
+            // New day gap of 2 blank lines + carry unpaid amount if any
+            if (activeBill.dateKey != today && mutable.isNotEmpty()) {
+                val carryDue = activeBill.balance
+                repeat(2) {
+                    mutable.add(CreditLine(product = "", quantity = CREDIT_GAP_TAG, amount = 0.0))
+                }
+                mutable.add(
+                    CreditLine(
+                        product = "— ${todayShortDate()}, ${nowTimeLabel()} —",
+                        quantity = "",
+                        amount = 0.0,
+                        isCarryForward = false
+                    )
+                )
+                if (carryDue > 0.0) {
+                    mutable.add(
+                        CreditLine(
+                            product = "Unpaid amount",
+                            quantity = "-",
+                            amount = carryDue,
+                            isCarryForward = true
+                        )
+                    )
+                }
+            }
+            mutable.add(
+                CreditLine(
+                    product = newProd ?: "",
+                    quantity = newQty ?: "",
+                    amount = newAmt ?: 0.0
+                )
+            )
+            saveBill(activeBill.copy(dateKey = today, dateTimeLabel = nowDateTimeLabel(), lines = mutable))
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxSize().background(Color.White)) {
         RegisterTopBar(
             title = customer.name,
-            subtitle = "$placeName • Due ${formatMoney(customer.currentUnpaid)}",
+            subtitle = "$placeName • Due ${formatMoney(activeBill.balance)}",
             onBack = onBack,
             trailing = {
                 if (customer.bills.isNotEmpty()) {
-                    TextButton(
-                        onClick = { showDeleteAllDialog = true },
-                        colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFFB4AB))
-                    ) {
-                        Text("Delete All", fontWeight = FontWeight.Bold)
+                    TextButton(onClick = { showDeleteAllDialog = true }) {
+                        Text("Delete All", color = T3Theme.DueRed, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                 }
             }
         )
 
+        // Full-Screen Header Row
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+                .background(Color(0xFFE9F3F9)),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Button(
-                onClick = createNewBill,
-                modifier = Modifier.weight(1f).height(46.dp),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = RegisterTheme.DeepBlue)
-            ) {
-                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    if (customer.currentUnpaid > 0) "New Day (Carry Due)" else "New Bill",
-                    fontWeight = FontWeight.Bold
-                )
+            SheetHeader("#", Modifier.width(34.dp))
+            PaperVRule(T3Theme.MarginRed, 1.2.dp)
+            SheetHeader("Product / Note", Modifier.weight(1.9f), TextAlign.Start)
+            PaperVRule(T3Theme.PaperColRule)
+            SheetHeader("Qty", Modifier.weight(0.75f))
+            PaperVRule(T3Theme.PaperColRule)
+            SheetHeader("Amount", Modifier.weight(0.95f), TextAlign.End)
+        }
+        HorizontalDivider(color = T3Theme.BrandTeal, thickness = 1.dp)
+
+        // Full-Screen Edge-to-Edge 500-Line Ruled Paper Sheet
+        LazyColumn(
+            modifier = Modifier.weight(1f).fillMaxWidth().background(Color.White)
+        ) {
+            items(totalLines) { idx ->
+                val line = allLines.getOrNull(idx)
+                val isGap = line?.quantity == CREDIT_GAP_TAG
+                val isDateLine = line != null && line.product.startsWith("— ") && line.product.endsWith(" —")
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(34.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "${idx + 1}",
+                        fontSize = 10.sp,
+                        color = Color(0xFF9EB4C4),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.width(34.dp)
+                    )
+                    PaperVRule(T3Theme.MarginRed, 1.2.dp)
+
+                    if (isGap) {
+                        Box(modifier = Modifier.weight(1.9f).fillMaxHeight())
+                        PaperVRule(T3Theme.PaperColRule)
+                        Box(modifier = Modifier.weight(0.75f).fillMaxHeight())
+                        PaperVRule(T3Theme.PaperColRule)
+                        Box(modifier = Modifier.weight(0.95f).fillMaxHeight())
+                    } else if (isDateLine && line != null) {
+                        Text(
+                            line.product,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = T3Theme.BrandTeal,
+                            modifier = Modifier.weight(3.6f).padding(horizontal = 8.dp)
+                        )
+                    } else {
+                        PaperTextCell(
+                            value = line?.product ?: "",
+                            color = if (line?.isCarryForward == true) T3Theme.DueRed else T3Theme.InkText,
+                            bold = line?.isCarryForward == true,
+                            align = TextAlign.Start,
+                            modifier = Modifier.weight(1.9f),
+                            onChange = { updateLine(idx, it, null, null) }
+                        )
+                        PaperVRule(T3Theme.PaperColRule)
+                        PaperTextCell(
+                            value = line?.quantity ?: "",
+                            color = T3Theme.InkMuted,
+                            bold = false,
+                            align = TextAlign.Center,
+                            modifier = Modifier.weight(0.75f),
+                            onChange = { updateLine(idx, null, it, null) }
+                        )
+                        PaperVRule(T3Theme.PaperColRule)
+                        PaperMoneyCell(
+                            value = line?.amount ?: 0.0,
+                            color = if (line?.isCarryForward == true) T3Theme.DueRed else T3Theme.InkText,
+                            modifier = Modifier.weight(0.95f),
+                            onChange = { updateLine(idx, null, null, it) }
+                        )
+                    }
+                }
+                HorizontalDivider(color = T3Theme.PaperRule, thickness = 0.8.dp)
             }
         }
 
-        if (customer.bills.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No bills yet. Tap New Bill to start typing.", color = RegisterTheme.InkMuted)
+        // Clean Pinned Total / Paid / Balance Bar
+        HorizontalDivider(color = T3Theme.BorderSoft, thickness = 1.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0xFFF3F9FD))
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Total", fontSize = 10.sp, color = T3Theme.InkMuted)
+                Text(formatMoney(activeBill.total), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = T3Theme.BrandDark)
             }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                items(customer.bills.reversed(), key = { it.id }) { bill ->
-                    val updateBill: (CreditBill) -> Unit = { updated ->
-                        onUpdateCustomer(
-                            customer.copy(bills = customer.bills.map { if (it.id == bill.id) updated else it })
-                        )
-                    }
-
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = RegisterTheme.PaperWhite,
-                        border = BorderStroke(1.5.dp, RegisterTheme.DeepBlue),
-                        shadowElevation = 3.dp,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                            Box(modifier = Modifier.width(6.dp).fillMaxHeight().background(RegisterTheme.DeepBlue))
-
-                            Column(modifier = Modifier.weight(1f)) {
-                                // Date/Time Header Bar
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .background(Color(0xFFDCEBF6))
-                                        .padding(horizontal = 10.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        bill.dateTimeLabel,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = RegisterTheme.DeepBlue,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    TextButton(
-                                        onClick = {
-                                            updateBill(bill.copy(lines = bill.lines + CreditLine(product = "", quantity = "", amount = 0.0)))
-                                        },
-                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                                    ) {
-                                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp), tint = RegisterTheme.DeepBlue)
-                                        Spacer(Modifier.width(2.dp))
-                                        Text("Row", fontWeight = FontWeight.Bold, color = RegisterTheme.DeepBlue)
-                                    }
-                                }
-
-                                // Excel-Style Header Row
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(RegisterTheme.OceanBlue),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    BillHeaderCell("#", Modifier.width(26.dp))
-                                    BillVRule(Color(0xFFE99696), 1.5.dp)
-                                    BillHeaderCell("Product", Modifier.weight(1.85f), TextAlign.Start)
-                                    BillVRule(Color(0xFF6BA0C4))
-                                    BillHeaderCell("Qty", Modifier.weight(0.75f))
-                                    BillVRule(Color(0xFF6BA0C4))
-                                    BillHeaderCell("Amount", Modifier.weight(1.0f), TextAlign.End)
-                                }
-                                HorizontalDivider(color = RegisterTheme.DeepBlue, thickness = 1.dp)
-
-                                // Direct Inline Editable Rows
-                                bill.lines.forEachIndexed { idx, line ->
-                                    val rowBg = if (idx % 2 == 0) RegisterTheme.PaperWhite else RegisterTheme.RowAlt
-                                    val updateLine: (CreditLine) -> Unit = { edited ->
-                                        updateBill(bill.copy(lines = bill.lines.map { if (it.id == line.id) edited else it }))
-                                    }
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(rowBg),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .width(26.dp)
-                                                .fillMaxHeight()
-                                                .clickable {
-                                                    updateBill(bill.copy(lines = bill.lines.filterNot { it.id == line.id }))
-                                                },
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text("${idx + 1}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RegisterTheme.InkMuted)
-                                        }
-                                        BillVRule(RegisterTheme.MarginLine, 1.5.dp)
-                                        ExcelTextCell(
-                                            value = line.product,
-                                            placeholder = "Item name",
-                                            textColor = if (line.isCarryForward) RegisterTheme.DueRed else RegisterTheme.InkDark,
-                                            bold = line.isCarryForward,
-                                            align = TextAlign.Start,
-                                            modifier = Modifier.weight(1.85f),
-                                            onChange = { updateLine(line.copy(product = it)) }
-                                        )
-                                        BillVRule(RegisterTheme.GridLine)
-                                        ExcelTextCell(
-                                            value = line.quantity,
-                                            placeholder = "-",
-                                            textColor = RegisterTheme.InkMuted,
-                                            bold = false,
-                                            align = TextAlign.Center,
-                                            modifier = Modifier.weight(0.75f),
-                                            onChange = { updateLine(line.copy(quantity = it)) }
-                                        )
-                                        BillVRule(RegisterTheme.GridLine)
-                                        ExcelMoneyCell(
-                                            value = line.amount,
-                                            textColor = if (line.isCarryForward) RegisterTheme.DueRed else RegisterTheme.InkDark,
-                                            align = TextAlign.End,
-                                            modifier = Modifier.weight(1.0f),
-                                            onChange = { updateLine(line.copy(amount = it)) }
-                                        )
-                                    }
-                                    HorizontalDivider(color = RegisterTheme.GridLine, thickness = 1.dp)
-                                }
-
-                                // Live Summary Box with Inline Paid Field
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .background(Color(0xFFF3F8FC))
-                                        .padding(horizontal = 10.dp, vertical = 8.dp)
-                                ) {
-                                    SummaryRow("Total", formatMoney(bill.total), RegisterTheme.InkDark)
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text("Paid (₹)", fontSize = 14.sp, color = RegisterTheme.PaidGreen, modifier = Modifier.weight(1f))
-                                        Box(
-                                            modifier = Modifier
-                                                .width(110.dp)
-                                                .background(Color.White, RoundedCornerShape(6.dp))
-                                                .padding(horizontal = 6.dp, vertical = 4.dp)
-                                        ) {
-                                            ExcelMoneyCell(
-                                                value = bill.paid,
-                                                textColor = RegisterTheme.PaidGreen,
-                                                align = TextAlign.End,
-                                                modifier = Modifier.fillMaxWidth(),
-                                                onChange = { updateBill(bill.copy(paid = it)) }
-                                            )
-                                        }
-                                    }
-                                    HorizontalDivider(color = RegisterTheme.GridLine, modifier = Modifier.padding(vertical = 4.dp))
-                                    SummaryRow(
-                                        "Balance (Total - Paid)",
-                                        formatMoney(bill.balance),
-                                        if (bill.balance > 0) RegisterTheme.DueRed else RegisterTheme.PaidGreen,
-                                        bold = true
-                                    )
-                                }
-                            }
-                        }
-                    }
+            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Paid (₹)", fontSize = 10.sp, color = T3Theme.PaidGreen)
+                Box(
+                    modifier = Modifier
+                        .width(86.dp)
+                        .height(28.dp)
+                        .background(Color.White, RoundedCornerShape(6.dp))
+                ) {
+                    PaperMoneyCell(
+                        value = activeBill.paid,
+                        color = T3Theme.PaidGreen,
+                        modifier = Modifier.fillMaxSize(),
+                        onChange = { saveBill(activeBill.copy(paid = it)) }
+                    )
                 }
+            }
+            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                Text("Balance", fontSize = 10.sp, color = if (activeBill.balance > 0) T3Theme.DueRed else T3Theme.PaidGreen)
+                Text(
+                    formatMoney(activeBill.balance),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = if (activeBill.balance > 0) T3Theme.DueRed else T3Theme.PaidGreen
+                )
             }
         }
     }
@@ -592,11 +551,11 @@ private fun CustomerRegisterScreen(
     if (showDeleteAllDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteAllDialog = false },
-            title = { Text("Delete all bills?") },
-            text = { Text("All old records for ${customer.name} will be wiped and they will start fresh at ₹0.") },
+            title = { Text("Delete all records?") },
+            text = { Text("All entries for ${customer.name} will be wiped and their due will reset to ₹0.") },
             confirmButton = {
                 Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = RegisterTheme.DueRed),
+                    colors = ButtonDefaults.buttonColors(containerColor = T3Theme.DueRed),
                     onClick = {
                         onUpdateCustomer(customer.copy(bills = emptyList()))
                         showDeleteAllDialog = false
@@ -609,51 +568,42 @@ private fun CustomerRegisterScreen(
 }
 
 @Composable
-private fun ExcelTextCell(
+private fun PaperTextCell(
     value: String,
-    placeholder: String,
-    textColor: Color,
+    color: Color,
     bold: Boolean,
     align: TextAlign,
     modifier: Modifier,
     onChange: (String) -> Unit
 ) {
+    var text by remember(value) { mutableStateOf(value) }
     Box(
-        modifier = modifier.fillMaxHeight().padding(horizontal = 5.dp, vertical = 8.dp),
+        modifier = modifier.fillMaxHeight().padding(horizontal = 5.dp),
         contentAlignment = if (align == TextAlign.Start) Alignment.CenterStart else Alignment.Center
     ) {
         BasicTextField(
-            value = value,
-            onValueChange = onChange,
+            value = text,
+            onValueChange = {
+                text = it
+                onChange(it)
+            },
             singleLine = true,
-            cursorBrush = SolidColor(RegisterTheme.OceanBlue),
+            cursorBrush = SolidColor(T3Theme.BrandTeal),
             textStyle = TextStyle(
-                color = textColor,
-                fontSize = 13.sp,
-                fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium,
+                color = color,
+                fontSize = 12.5.sp,
+                fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
                 textAlign = align
             ),
-            decorationBox = { inner ->
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = if (align == TextAlign.Start) Alignment.CenterStart else Alignment.Center
-                ) {
-                    if (value.isEmpty()) {
-                        Text(placeholder, fontSize = 12.sp, color = Color(0xFFAEC2D2), textAlign = align)
-                    }
-                    inner()
-                }
-            },
             modifier = Modifier.fillMaxWidth()
         )
     }
 }
 
 @Composable
-private fun ExcelMoneyCell(
+private fun PaperMoneyCell(
     value: Double,
-    textColor: Color,
-    align: TextAlign,
+    color: Color,
     modifier: Modifier,
     onChange: (Double) -> Unit
 ) {
@@ -665,8 +615,8 @@ private fun ExcelMoneyCell(
         )
     }
     Box(
-        modifier = modifier.fillMaxHeight().padding(horizontal = 5.dp, vertical = 8.dp),
-        contentAlignment = if (align == TextAlign.End) Alignment.CenterEnd else Alignment.Center
+        modifier = modifier.fillMaxHeight().padding(horizontal = 5.dp),
+        contentAlignment = Alignment.CenterEnd
     ) {
         BasicTextField(
             value = text,
@@ -676,67 +626,34 @@ private fun ExcelMoneyCell(
                 onChange(cleaned.toDoubleOrNull() ?: 0.0)
             },
             singleLine = true,
-            cursorBrush = SolidColor(RegisterTheme.OceanBlue),
+            cursorBrush = SolidColor(T3Theme.BrandTeal),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             textStyle = TextStyle(
-                color = textColor,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = align
+                color = color,
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.End
             ),
-            decorationBox = { inner ->
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = if (align == TextAlign.End) Alignment.CenterEnd else Alignment.Center
-                ) {
-                    if (text.isEmpty()) {
-                        Text("0", fontSize = 12.sp, color = Color(0xFFAEC2D2), textAlign = align)
-                    }
-                    inner()
-                }
-            },
             modifier = Modifier.fillMaxWidth()
         )
     }
 }
 
 @Composable
-private fun BillVRule(color: Color, width: Dp = 1.dp) {
+private fun PaperVRule(color: Color, width: Dp = 0.8.dp) {
     Box(modifier = Modifier.width(width).fillMaxHeight().background(color))
 }
 
 @Composable
-private fun BillHeaderCell(text: String, modifier: Modifier, align: TextAlign = TextAlign.Center) {
+private fun SheetHeader(text: String, modifier: Modifier, align: TextAlign = TextAlign.Center) {
     Text(
         text = text,
         fontSize = 11.sp,
         fontWeight = FontWeight.Bold,
-        color = Color.White,
+        color = T3Theme.BrandDark,
         textAlign = align,
-        modifier = modifier.padding(horizontal = 4.dp, vertical = 7.dp)
+        modifier = modifier.padding(horizontal = 4.dp, vertical = 9.dp)
     )
-}
-
-@Composable
-fun SummaryRow(label: String, value: String, color: Color, bold: Boolean = false) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            label,
-            fontSize = if (bold) 15.sp else 14.sp,
-            fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
-            color = color,
-            modifier = Modifier.weight(1f)
-        )
-        Text(
-            value,
-            fontSize = if (bold) 17.sp else 15.sp,
-            fontWeight = if (bold) FontWeight.Bold else FontWeight.SemiBold,
-            color = color
-        )
-    }
 }
 
 @Composable
@@ -746,25 +663,31 @@ fun RegisterTopBar(
     onBack: (() -> Unit)?,
     trailing: @Composable () -> Unit = {}
 ) {
-    Surface(
-        color = RegisterTheme.DeepBlue,
-        shadowElevation = 4.dp,
-        modifier = Modifier.fillMaxWidth()
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(T3Theme.HeaderTop, T3Theme.HeaderBottom)
+                )
+            )
+            .padding(horizontal = 12.dp, vertical = 12.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (onBack != null) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
+                IconButton(onClick = onBack, modifier = Modifier.size(36.dp)) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = T3Theme.BrandTeal)
                 }
+                Spacer(Modifier.width(4.dp))
             } else {
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(4.dp))
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                Text(subtitle, fontSize = 12.sp, color = Color(0xFFB5CEE0))
+                Text(title, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = T3Theme.BrandTeal)
+                Text(subtitle, fontSize = 12.sp, color = T3Theme.InkMuted)
             }
             trailing()
         }
