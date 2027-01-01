@@ -15,20 +15,36 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+
+object RegisterTheme {
+    val DeepBlue = Color(0xFF0F3C56)      // T3 ocean teal-blue header & spine
+    val OceanBlue = Color(0xFF1A658F)     // Buttons & left balance accent
+    val SkyTint = Color(0xFFEAF2F8)       // Soft blueish background
+    val PaperWhite = Color(0xFFFAFDFF)    // Crisp register page white
+    val RowAlt = Color(0xFFF1F7FB)        // Subtle alternating ruled row
+    val GridLine = Color(0xFFB5CBE0)      // Crisp vertical & horizontal grid line
+    val MarginLine = Color(0xFFD96B6B)    // Classic red/coral book margin line
+    val InkDark = Color(0xFF0F2537)       // Deep ink text
+    val InkMuted = Color(0xFF4F6B82)      // Secondary labels
+    val DueRed = Color(0xFFC62828)
+    val PaidGreen = Color(0xFF2E7D32)
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             val colors = lightColorScheme(
-                primary = Color(0xFF1A2332),
+                primary = RegisterTheme.DeepBlue,
                 onPrimary = Color.White,
-                secondary = Color(0xFF1565C0),
-                secondaryContainer = Color(0xFFDDE7F3),
-                onSecondaryContainer = Color(0xFF1A2332),
-                background = Color(0xFFF2F5F8),
-                surface = Color.White,
-                onSurface = Color(0xFF1A2332)
+                secondary = RegisterTheme.OceanBlue,
+                onSecondary = Color.White,
+                secondaryContainer = Color(0xFFD4E6F2),
+                onSecondaryContainer = RegisterTheme.DeepBlue,
+                background = RegisterTheme.SkyTint,
+                surface = RegisterTheme.PaperWhite,
+                onSurface = RegisterTheme.InkDark
             )
             MaterialTheme(colorScheme = colors) {
                 RecordBookApp()
@@ -49,20 +65,37 @@ private fun RecordBookApp() {
     }
 
     Scaffold(
-        containerColor = Color(0xFFF2F5F8),
+        containerColor = RegisterTheme.SkyTint,
         bottomBar = {
-            NavigationBar(containerColor = Color.White) {
+            NavigationBar(
+                containerColor = RegisterTheme.DeepBlue,
+                tonalElevation = 4.dp
+            ) {
                 NavigationBarItem(
                     selected = currentTab == 0,
                     onClick = { currentTab = 0 },
                     icon = { Icon(Icons.Default.MenuBook, contentDescription = "Credits") },
-                    label = { Text("Credits", fontWeight = FontWeight.SemiBold) }
+                    label = { Text("Credits", fontWeight = FontWeight.SemiBold) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = RegisterTheme.DeepBlue,
+                        selectedTextColor = Color.White,
+                        indicatorColor = Color(0xFFD4E6F2),
+                        unselectedIconColor = Color(0xFFB5CEE0),
+                        unselectedTextColor = Color(0xFFB5CEE0)
+                    )
                 )
                 NavigationBarItem(
                     selected = currentTab == 1,
                     onClick = { currentTab = 1 },
                     icon = { Icon(Icons.Default.Inventory2, contentDescription = "Stocks") },
-                    label = { Text("Stocks", fontWeight = FontWeight.SemiBold) }
+                    label = { Text("Stocks", fontWeight = FontWeight.SemiBold) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = RegisterTheme.DeepBlue,
+                        selectedTextColor = Color.White,
+                        indicatorColor = Color(0xFFD4E6F2),
+                        unselectedIconColor = Color(0xFFB5CEE0),
+                        unselectedTextColor = Color(0xFFB5CEE0)
+                    )
                 )
             }
         }
