@@ -17,18 +17,22 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-object RegisterTheme {
-    val DeepBlue = Color(0xFF0F3C56)      // T3 ocean teal-blue header & spine
-    val OceanBlue = Color(0xFF1A658F)     // Buttons & left balance accent
-    val SkyTint = Color(0xFFEAF2F8)       // Soft blueish background
-    val PaperWhite = Color(0xFFFAFDFF)    // Crisp register page white
-    val RowAlt = Color(0xFFF1F7FB)        // Subtle alternating ruled row
-    val GridLine = Color(0xFFB5CBE0)      // Crisp vertical & horizontal grid line
-    val MarginLine = Color(0xFFD96B6B)    // Classic red/coral book margin line
-    val InkDark = Color(0xFF0F2537)       // Deep ink text
-    val InkMuted = Color(0xFF4F6B82)      // Secondary labels
+object T3Theme {
+    val HeaderTop = Color(0xFFD6EBF6)     // Soft T3 Mart ice-blue top wash
+    val HeaderBottom = Color(0xFFFFFFFF)  // Fades cleanly into white
+    val BrandTeal = Color(0xFF0E5A75)     // T3 Mart pill button & active accent
+    val BrandDark = Color(0xFF0C2D3D)     // Crisp dark heading ink
+    val ActivePill = Color(0xFFD9ECF6)    // Soft blue bottom nav active pill
+    val BgWhite = Color(0xFFFFFFFF)       // Pure clean paper/page background
+    val CardSoft = Color(0xFFF6FAFC)      // Subtle airy card tint
+    val BorderSoft = Color(0xFFDDE9F1)    // Light card border
+    val PaperRule = Color(0xFF9EC0DA)     // Lined notebook horizontal blue rule
+    val PaperColRule = Color(0xFFCDE0EE)  // Subtle vertical column divider
+    val MarginRed = Color(0xFFD96E6E)     // Classic red notebook margin line
+    val InkText = Color(0xFF132A38)       // Main body ink
+    val InkMuted = Color(0xFF607B8C)      // Secondary labels
     val DueRed = Color(0xFFC62828)
-    val PaidGreen = Color(0xFF2E7D32)
+    val PaidGreen = Color(0xFF1F7A3E)
 }
 
 class MainActivity : ComponentActivity() {
@@ -36,15 +40,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val colors = lightColorScheme(
-                primary = RegisterTheme.DeepBlue,
+                primary = T3Theme.BrandTeal,
                 onPrimary = Color.White,
-                secondary = RegisterTheme.OceanBlue,
-                onSecondary = Color.White,
-                secondaryContainer = Color(0xFFD4E6F2),
-                onSecondaryContainer = RegisterTheme.DeepBlue,
-                background = RegisterTheme.SkyTint,
-                surface = RegisterTheme.PaperWhite,
-                onSurface = RegisterTheme.InkDark
+                secondary = T3Theme.BrandTeal,
+                secondaryContainer = T3Theme.ActivePill,
+                onSecondaryContainer = T3Theme.BrandTeal,
+                background = T3Theme.BgWhite,
+                surface = T3Theme.BgWhite,
+                onSurface = T3Theme.InkText
             )
             MaterialTheme(colorScheme = colors) {
                 RecordBookApp()
@@ -65,11 +68,11 @@ private fun RecordBookApp() {
     }
 
     Scaffold(
-        containerColor = RegisterTheme.SkyTint,
+        containerColor = T3Theme.BgWhite,
         bottomBar = {
             NavigationBar(
-                containerColor = RegisterTheme.DeepBlue,
-                tonalElevation = 4.dp
+                containerColor = Color.White,
+                tonalElevation = 0.dp
             ) {
                 NavigationBarItem(
                     selected = currentTab == 0,
@@ -77,11 +80,11 @@ private fun RecordBookApp() {
                     icon = { Icon(Icons.Default.MenuBook, contentDescription = "Credits") },
                     label = { Text("Credits", fontWeight = FontWeight.SemiBold) },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = RegisterTheme.DeepBlue,
-                        selectedTextColor = Color.White,
-                        indicatorColor = Color(0xFFD4E6F2),
-                        unselectedIconColor = Color(0xFFB5CEE0),
-                        unselectedTextColor = Color(0xFFB5CEE0)
+                        selectedIconColor = T3Theme.BrandTeal,
+                        selectedTextColor = T3Theme.BrandTeal,
+                        indicatorColor = T3Theme.ActivePill,
+                        unselectedIconColor = Color(0xFF6F8492),
+                        unselectedTextColor = Color(0xFF6F8492)
                     )
                 )
                 NavigationBarItem(
@@ -90,11 +93,11 @@ private fun RecordBookApp() {
                     icon = { Icon(Icons.Default.Inventory2, contentDescription = "Stocks") },
                     label = { Text("Stocks", fontWeight = FontWeight.SemiBold) },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = RegisterTheme.DeepBlue,
-                        selectedTextColor = Color.White,
-                        indicatorColor = Color(0xFFD4E6F2),
-                        unselectedIconColor = Color(0xFFB5CEE0),
-                        unselectedTextColor = Color(0xFFB5CEE0)
+                        selectedIconColor = T3Theme.BrandTeal,
+                        selectedTextColor = T3Theme.BrandTeal,
+                        indicatorColor = T3Theme.ActivePill,
+                        unselectedIconColor = Color(0xFF6F8492),
+                        unselectedTextColor = Color(0xFF6F8492)
                     )
                 )
             }
