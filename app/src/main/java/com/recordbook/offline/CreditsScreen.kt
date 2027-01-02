@@ -26,12 +26,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-private const val CREDIT_SHEET_LINES = 500
-private const val CREDIT_GAP_TAG = "__GAP__"
 
 @Composable
 fun CreditsTab(
@@ -334,6 +332,34 @@ private fun CustomersListScreen(
     }
 }
 
+/**
+ * Keeps every day's "1. previous due" line automatically synced with the day right above it.
+ */
+private fun syncCarryForward(bills: List<CreditBill>): List<CreditBill> {
+    if (bills.isEmpty()) return bills
+    val result = mutableListOf<CreditBill>()
+    for (i in bills.indices) {
+        val bill = bills[i]
+        val prevDue = result.lastOrNull()?.balance?.coerceAtLeast(0.0) ?: 0.0
+        val itemLines = bill.lines.filterNot { it.isCarryForward }
+        val updatedLines = if (i > 0 && prevDue > 0.0) {
+            listOf(
+                CreditLine(
+                    id = bill.lines.firstOrNull { it.isCarryForward }?.id ?: "carry_${bill.id}",
+                    product = "previous due",
+                    quantity = "",
+                    amount = prevDue,
+                    isCarryForward = true
+                )
+            ) + itemLines
+        } else {
+            itemLines
+        }
+        result.add(bill.copy(lines = updatedLines))
+    }
+    return result
+}
+
 @Composable
 private fun CreditPaperSheetScreen(
     placeName: String,
@@ -343,86 +369,86 @@ private fun CreditPaperSheetScreen(
 ) {
     var showDeleteAllDialog by remember { mutableStateOf(false) }
 
-    // Single continuous credit sheet stored as bills[0]; automatically inserts 2-line gap on a new day
-    val activeBill = customer.bills.lastOrNull() ?: CreditBill(
-        dateKey = todayDateKey(),
-        dateTimeLabel = nowDateTimeLabel(),
-        lines = emptyList(),
-        paid = 0.0
-    )
-
-    val allLines = activeBill.lines
-    val totalLines = maxOf(CREDIT_SHEET_LINES, allLines.size + 50)
-
-    val saveBill: (CreditBill) -> Unit = { updated ->
-        val newBills = if (customer.bills.isEmpty()) listOf(updated)
-        else customer.bills.dropLast(1) + updated
-        onUpdateCustomer(customer.copy(bills = newBills))
-    }
-
-    val updateLine: (Int, String?, String?, Double?) -> Unit = { idx, newProd, newQty, newAmt ->
-        val mutable = allLines.toMutableList()
-        if (idx < mutable.size && mutable[idx].quantity != CREDIT_GAP_TAG) {
-            val cur = mutable[idx]
-            mutable[idx] = cur.copy(
-                product = newProd ?: cur.product,
-                quantity = newQty ?: cur.quantity,
-                amount = newAmt ?: cur.amount
+    // Start with today's block automatically if empty, or start a fresh block if calendar date changed
+    val bills = remember(customer.bills) {
+        if (customer.bills.isEmpty()) {
+            listOf(
+                CreditBill(
+                    dateKey = todayDateKey(),
+                    dateTimeLabel = todayShortDate(),
+                    lines = listOf(CreditLine(product = "", quantity = "", amount = 0.0)),
+                    paid = 0.0
+                )
             )
-            saveBill(activeBill.copy(lines = mutable))
         } else {
-            val today = todayDateKey()
-            // New day gap of 2 blank lines + carry unpaid amount if any
-            if (activeBill.dateKey != today && mutable.isNotEmpty()) {
-                val carryDue = activeBill.balance
-                repeat(2) {
-                    mutable.add(CreditLine(product = "", quantity = CREDIT_GAP_TAG, amount = 0.0))
-                }
-                mutable.add(
-                    CreditLine(
-                        product = "— ${todayShortDate()}, ${nowTimeLabel()} —",
-                        quantity = "",
-                        amount = 0.0,
-                        isCarryForward = false
-                    )
-                )
-                if (carryDue > 0.0) {
-                    mutable.add(
-                        CreditLine(
-                            product = "Unpaid amount",
-                            quantity = "-",
-                            amount = carryDue,
-                            isCarryForward = true
-                        )
-                    )
-                }
-            }
-            mutable.add(
-                CreditLine(
-                    product = newProd ?: "",
-                    quantity = newQty ?: "",
-                    amount = newAmt ?: 0.0
-                )
-            )
-            saveBill(activeBill.copy(dateKey = today, dateTimeLabel = nowDateTimeLabel(), lines = mutable))
+            syncCarryForward(customer.bills)
         }
     }
+
+    val saveBills: (List<CreditBill>) -> Unit = { rawList ->
+        onUpdateCustomer(customer.copy(bills = syncCarryForward(rawList)))
+    }
+
+    val startNewDay: () -> Unit = {
+        val prevDue = bills.lastOrNull()?.balance?.coerceAtLeast(0.0) ?: 0.0
+        val newBillLines = mutableListOf<CreditLine>()
+        if (prevDue > 0.0) {
+            newBillLines.add(
+                CreditLine(
+                    product = "previous due",
+                    quantity = "",
+                    amount = prevDue,
+                    isCarryForward = true
+                )
+            )
+        }
+        newBillLines.add(CreditLine(product = "", quantity = "", amount = 0.0))
+        saveBills(
+            bills + CreditBill(
+                dateKey = todayDateKey(),
+                dateTimeLabel = todayShortDate(),
+                lines = newBillLines,
+                paid = 0.0
+            )
+        )
+    }
+
+    // Auto-start a new day block when opening on a new calendar date
+    LaunchedEffect(customer.id) {
+        val last = customer.bills.lastOrNull()
+        if (last != null && last.dateKey != todayDateKey()) {
+            startNewDay()
+        }
+    }
+
+    val currentDue = bills.lastOrNull()?.balance ?: 0.0
 
     Column(modifier = Modifier.fillMaxSize().background(Color.White)) {
         RegisterTopBar(
             title = customer.name,
-            subtitle = "$placeName • Due ${formatMoney(activeBill.balance)}",
+            subtitle = "$placeName • Due ${formatMoney(currentDue)}",
             onBack = onBack,
             trailing = {
-                if (customer.bills.isNotEmpty()) {
-                    TextButton(onClick = { showDeleteAllDialog = true }) {
-                        Text("Delete All", color = T3Theme.DueRed, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(
+                        onClick = startNewDay,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text("+ Day", color = T3Theme.BrandTeal, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                    if (customer.bills.isNotEmpty()) {
+                        TextButton(
+                            onClick = { showDeleteAllDialog = true },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Text("Delete All", color = T3Theme.DueRed, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        }
                     }
                 }
             }
         )
 
-        // Full-Screen Header Row
+        // Subtle column header strip
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -432,7 +458,7 @@ private fun CreditPaperSheetScreen(
         ) {
             SheetHeader("#", Modifier.width(34.dp))
             PaperVRule(T3Theme.MarginRed, 1.2.dp)
-            SheetHeader("Product / Note", Modifier.weight(1.9f), TextAlign.Start)
+            SheetHeader("Product", Modifier.weight(1.9f), TextAlign.Start)
             PaperVRule(T3Theme.PaperColRule)
             SheetHeader("Qty", Modifier.weight(0.75f))
             PaperVRule(T3Theme.PaperColRule)
@@ -440,256 +466,14 @@ private fun CreditPaperSheetScreen(
         }
         HorizontalDivider(color = T3Theme.BrandTeal, thickness = 1.dp)
 
-        // Full-Screen Edge-to-Edge 500-Line Ruled Paper Sheet
+        // Continuous Ruled Paper Sheet with Dated Day Blocks
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth().background(Color.White)
         ) {
-            items(totalLines) { idx ->
-                val line = allLines.getOrNull(idx)
-                val isGap = line?.quantity == CREDIT_GAP_TAG
-                val isDateLine = line != null && line.product.startsWith("— ") && line.product.endsWith(" —")
-
-                Row(
-                    modifier = Modifier.fillMaxWidth().height(34.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "${idx + 1}",
-                        fontSize = 10.sp,
-                        color = Color(0xFF9EB4C4),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.width(34.dp)
-                    )
-                    PaperVRule(T3Theme.MarginRed, 1.2.dp)
-
-                    if (isGap) {
-                        Box(modifier = Modifier.weight(1.9f).fillMaxHeight())
-                        PaperVRule(T3Theme.PaperColRule)
-                        Box(modifier = Modifier.weight(0.75f).fillMaxHeight())
-                        PaperVRule(T3Theme.PaperColRule)
-                        Box(modifier = Modifier.weight(0.95f).fillMaxHeight())
-                    } else if (isDateLine && line != null) {
-                        Text(
-                            line.product,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = T3Theme.BrandTeal,
-                            modifier = Modifier.weight(3.6f).padding(horizontal = 8.dp)
-                        )
-                    } else {
-                        PaperTextCell(
-                            value = line?.product ?: "",
-                            color = if (line?.isCarryForward == true) T3Theme.DueRed else T3Theme.InkText,
-                            bold = line?.isCarryForward == true,
-                            align = TextAlign.Start,
-                            modifier = Modifier.weight(1.9f),
-                            onChange = { updateLine(idx, it, null, null) }
-                        )
-                        PaperVRule(T3Theme.PaperColRule)
-                        PaperTextCell(
-                            value = line?.quantity ?: "",
-                            color = T3Theme.InkMuted,
-                            bold = false,
-                            align = TextAlign.Center,
-                            modifier = Modifier.weight(0.75f),
-                            onChange = { updateLine(idx, null, it, null) }
-                        )
-                        PaperVRule(T3Theme.PaperColRule)
-                        PaperMoneyCell(
-                            value = line?.amount ?: 0.0,
-                            color = if (line?.isCarryForward == true) T3Theme.DueRed else T3Theme.InkText,
-                            modifier = Modifier.weight(0.95f),
-                            onChange = { updateLine(idx, null, null, it) }
-                        )
+            bills.forEachIndexed { billIdx, bill ->
+                // Exactly 1 blank ruled line gap between days
+                if (billIdx > 0) {
+                    item(key = "gap_${bill.id}") {
+                        BlankRuledLine()
                     }
-                }
-                HorizontalDivider(color = T3Theme.PaperRule, thickness = 0.8.dp)
-            }
-        }
-
-        // Clean Pinned Total / Paid / Balance Bar
-        HorizontalDivider(color = T3Theme.BorderSoft, thickness = 1.dp)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color(0xFFF3F9FD))
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("Total", fontSize = 10.sp, color = T3Theme.InkMuted)
-                Text(formatMoney(activeBill.total), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = T3Theme.BrandDark)
-            }
-            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Paid (₹)", fontSize = 10.sp, color = T3Theme.PaidGreen)
-                Box(
-                    modifier = Modifier
-                        .width(86.dp)
-                        .height(28.dp)
-                        .background(Color.White, RoundedCornerShape(6.dp))
-                ) {
-                    PaperMoneyCell(
-                        value = activeBill.paid,
-                        color = T3Theme.PaidGreen,
-                        modifier = Modifier.fillMaxSize(),
-                        onChange = { saveBill(activeBill.copy(paid = it)) }
-                    )
-                }
-            }
-            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                Text("Balance", fontSize = 10.sp, color = if (activeBill.balance > 0) T3Theme.DueRed else T3Theme.PaidGreen)
-                Text(
-                    formatMoney(activeBill.balance),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = if (activeBill.balance > 0) T3Theme.DueRed else T3Theme.PaidGreen
-                )
-            }
-        }
-    }
-
-    if (showDeleteAllDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteAllDialog = false },
-            title = { Text("Delete all records?") },
-            text = { Text("All entries for ${customer.name} will be wiped and their due will reset to ₹0.") },
-            confirmButton = {
-                Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = T3Theme.DueRed),
-                    onClick = {
-                        onUpdateCustomer(customer.copy(bills = emptyList()))
-                        showDeleteAllDialog = false
-                    }
-                ) { Text("Delete All") }
-            },
-            dismissButton = { TextButton(onClick = { showDeleteAllDialog = false }) { Text("Cancel") } }
-        )
-    }
-}
-
-@Composable
-private fun PaperTextCell(
-    value: String,
-    color: Color,
-    bold: Boolean,
-    align: TextAlign,
-    modifier: Modifier,
-    onChange: (String) -> Unit
-) {
-    var text by remember(value) { mutableStateOf(value) }
-    Box(
-        modifier = modifier.fillMaxHeight().padding(horizontal = 5.dp),
-        contentAlignment = if (align == TextAlign.Start) Alignment.CenterStart else Alignment.Center
-    ) {
-        BasicTextField(
-            value = text,
-            onValueChange = {
-                text = it
-                onChange(it)
-            },
-            singleLine = true,
-            cursorBrush = SolidColor(T3Theme.BrandTeal),
-            textStyle = TextStyle(
-                color = color,
-                fontSize = 12.5.sp,
-                fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
-                textAlign = align
-            ),
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-}
-
-@Composable
-private fun PaperMoneyCell(
-    value: Double,
-    color: Color,
-    modifier: Modifier,
-    onChange: (Double) -> Unit
-) {
-    var text by remember(value) {
-        mutableStateOf(
-            if (value == 0.0) ""
-            else if (value % 1.0 == 0.0) value.toLong().toString()
-            else value.toString()
-        )
-    }
-    Box(
-        modifier = modifier.fillMaxHeight().padding(horizontal = 5.dp),
-        contentAlignment = Alignment.CenterEnd
-    ) {
-        BasicTextField(
-            value = text,
-            onValueChange = { raw ->
-                val cleaned = raw.filter { it.isDigit() || it == '.' }
-                text = cleaned
-                onChange(cleaned.toDoubleOrNull() ?: 0.0)
-            },
-            singleLine = true,
-            cursorBrush = SolidColor(T3Theme.BrandTeal),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            textStyle = TextStyle(
-                color = color,
-                fontSize = 12.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.End
-            ),
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-}
-
-@Composable
-private fun PaperVRule(color: Color, width: Dp = 0.8.dp) {
-    Box(modifier = Modifier.width(width).fillMaxHeight().background(color))
-}
-
-@Composable
-private fun SheetHeader(text: String, modifier: Modifier, align: TextAlign = TextAlign.Center) {
-    Text(
-        text = text,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
-        color = T3Theme.BrandDark,
-        textAlign = align,
-        modifier = modifier.padding(horizontal = 4.dp, vertical = 9.dp)
-    )
-}
-
-@Composable
-fun RegisterTopBar(
-    title: String,
-    subtitle: String,
-    onBack: (() -> Unit)?,
-    trailing: @Composable () -> Unit = {}
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(T3Theme.HeaderTop, T3Theme.HeaderBottom)
-                )
-            )
-            .padding(horizontal = 12.dp, vertical = 12.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (onBack != null) {
-                IconButton(onClick = onBack, modifier = Modifier.size(36.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = T3Theme.BrandTeal)
-                }
-                Spacer(Modifier.width(4.dp))
-            } else {
-                Spacer(Modifier.width(4.dp))
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(title, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = T3Theme.BrandTeal)
-                Text(subtitle, fontSize = 12.sp, color = T3Theme.InkMuted)
-            }
-            trailing()
-        }
-    }
-}
+     
